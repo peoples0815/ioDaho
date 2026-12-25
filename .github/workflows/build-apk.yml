@@ -58,7 +58,7 @@ jobs:
           with zipfile.ZipFile(archive) as z:
               if z.testzip():
                   fail('Die Android-ZIP ist beschädigt.')
-              required = ['settings.gradle', 'build.gradle', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/java/de/presencecheck/EnrollmentConfig.kt', 'app/src/main/java/de/presencecheck/MessageCrypto.kt']
+              required = ['settings.gradle', 'build.gradle', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/java/de/presencecheck/BotCredentials.kt', 'app/src/main/java/de/presencecheck/MessageCrypto.kt']
               for item in required:
                   if item not in z.namelist():
                       fail(f'{item} fehlt im ZIP-Hauptverzeichnis. Die innere Android-ZIP verwenden.')
@@ -68,11 +68,11 @@ jobs:
               app_match = re.search(r'applicationId\s*[=]?\s*[\'"]([^\'"]+)[\'"]', gradle)
               if not version_match or version_match.group(1) != version:
                   fail(f'Version im Dateinamen ({version}) und app/build.gradle stimmen nicht überein.')
-              if not code_match or int(code_match.group(1)) < 33:
-                  fail('Ungültiger versionCode: Für die bestehende GeoCheck-App muss er mindestens 33 sein und für neue Versionen steigen.')
+              if not code_match or int(code_match.group(1)) < 36:
+                  fail('Ungültiger versionCode: Für die bestehende GeoCheck-App muss er mindestens 36 sein und für neue Versionen steigen.')
               if not app_match or app_match.group(1) != 'de.presencecheck.v2':
                   fail('applicationId wurde geändert. Ein Update der bisherigen App wäre damit nicht möglich.')
-              if 'GEOCHECK-CONFIG2' not in z.read(required[4]).decode() or 'GEOCHECK2' not in z.read(required[5]).decode():
+              if 'GEOCHECK-CONFIG3' not in z.read(required[4]).decode() or 'GEOCHECK2' not in z.read(required[5]).decode():
                   fail('Das erwartete GeoCheck-Protokoll wurde nicht gefunden.')
               out = Path(os.environ['GITHUB_WORKSPACE']) / 'geocheck-build'
               out.mkdir(exist_ok=True)
