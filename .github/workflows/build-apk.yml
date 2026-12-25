@@ -10,26 +10,80 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Signatur-Konfiguration prüfen
+        shell: bash
+        env:
+          GEO_SIGNING_KEYSTORE: ${{ secrets.GEO_SIGNING_KEYSTORE }}
+          GEO_SIGNING_PASSWORD: ${{ secrets.GEO_SIGNING_PASSWORD }}
+          GEO_SIGNING_CERT_SHA256: ${{ vars.GEO_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GEO_SIGNING_KEYSTORE" && -n "$GEO_SIGNING_PASSWORD" ]] || {
+            echo "::error::Signing-Secrets GEO_SIGNING_KEYSTORE und GEO_SIGNING_PASSWORD fehlen. Erst den einmaligen Signaturschlüssel einrichten."
+            exit 1
+          }
+          [[ "$GEO_SIGNING_CERT_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || {
+            echo "::error::Repository-Variable GEO_SIGNING_CERT_SHA256 mit dem öffentlichen SHA-256-Fingerabdruck anlegen."
+            exit 1
+          }
       - name: Quellcode auschecken
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Java einrichten
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - name: Aktuellen Quellcode entpacken
+      - name: Neuestes Android-Projekt auswählen und prüfen
+        shell: bash
         run: |
-          test -f GeoCheck-Android-V2.0.3.zip || { echo "GeoCheck-Android-V2.0.3.zip fehlt im Repository-Hauptverzeichnis."; exit 1; }
-          mkdir -p "$GITHUB_WORKSPACE/geocheck-build"
-          unzip -q GeoCheck-Android-V2.0.3.zip -d "$GITHUB_WORKSPACE/geocheck-build"
-      - name: Quellcode kontrollieren
-        run: |
-          cd "$GITHUB_WORKSPACE/geocheck-build"
-          test -f settings.gradle
-          test -f build.gradle
-          grep -q "versionName '2.0.3'" app/build.gradle
-          grep -q GEOCHECK-CONFIG2 app/src/main/java/de/presencecheck/EnrollmentConfig.kt
-          grep -q GEOCHECK2 app/src/main/java/de/presencecheck/MessageCrypto.kt
+          python3 - <<'PY'
+          import hashlib, os, re, sys, zipfile
+          from pathlib import Path
+          archives = []
+          for p in Path('.').glob('GeoCheck-Android-V*.zip'):
+              m = re.fullmatch(r'GeoCheck-Android-V(\d+)\.(\d+)\.(\d+)\.zip', p.name)
+              if m:
+                  archives.append((tuple(map(int, m.groups())), p))
+          def fail(message):
+              print('::error::' + message)
+              sys.exit(1)
+          if not archives:
+              fail('Keine GeoCheck-Android-Vx.y.z.zip im Hauptverzeichnis gefunden. Nicht das äußere GitHub-Paket hochladen oder umbenennen.')
+          version_tuple, archive = max(archives)
+          version = '.'.join(map(str, version_tuple))
+          print('Android-Quellcode:', archive.name)
+          print('SHA-256:', hashlib.sha256(archive.read_bytes()).hexdigest())
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip():
+                  fail('Die Android-ZIP ist beschädigt.')
+              required = ['settings.gradle', 'build.gradle', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/java/de/presencecheck/EnrollmentConfig.kt', 'app/src/main/java/de/presencecheck/MessageCrypto.kt']
+              for item in required:
+                  if item not in z.namelist():
+                      fail(f'{item} fehlt im ZIP-Hauptverzeichnis. Die innere Android-ZIP verwenden.')
+              gradle = z.read('app/build.gradle').decode()
+              version_match = re.search(r'versionName\s*[=]?\s*[\'"]([^\'"]+)[\'"]', gradle)
+              code_match = re.search(r'versionCode\s*[=]?\s*(\d+)', gradle)
+              app_match = re.search(r'applicationId\s*[=]?\s*[\'"]([^\'"]+)[\'"]', gradle)
+              if not version_match or version_match.group(1) != version:
+                  fail(f'Version im Dateinamen ({version}) und app/build.gradle stimmen nicht überein.')
+              if not code_match or int(code_match.group(1)) < 33:
+                  fail('Ungültiger versionCode: Für die bestehende GeoCheck-App muss er mindestens 33 sein und für neue Versionen steigen.')
+              if not app_match or app_match.group(1) != 'de.presencecheck.v2':
+                  fail('applicationId wurde geändert. Ein Update der bisherigen App wäre damit nicht möglich.')
+              if 'GEOCHECK-CONFIG2' not in z.read(required[4]).decode() or 'GEOCHECK2' not in z.read(required[5]).decode():
+                  fail('Das erwartete GeoCheck-Protokoll wurde nicht gefunden.')
+              out = Path(os.environ['GITHUB_WORKSPACE']) / 'geocheck-build'
+              out.mkdir(exist_ok=True)
+              for entry in z.infolist():
+                  if not (out / entry.filename).resolve().is_relative_to(out.resolve()):
+                      fail('Ungültiger ZIP-Pfad.')
+              z.extractall(out)
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write(f'GEO_VERSION={version}\nGEO_VERSION_CODE={code_match.group(1)}\n')
+          print(f'Quellcode geprüft: GeoCheck {version}, versionCode {code_match.group(1)}, de.presencecheck.v2')
+          PY
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v6
         with:
@@ -37,30 +91,65 @@ jobs:
           cache-provider: basic
           cache-disabled: true
       - name: Android SDK bereitstellen
+        shell: bash
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
-      - name: APK kompilieren
+      - name: Release-APK kompilieren
+        shell: bash
         run: |
           cd "$GITHUB_WORKSPACE/geocheck-build"
-          gradle --no-daemon testDebugUnitTest assembleDebug
-      - name: APK vorbereiten
+          gradle --no-daemon testDebugUnitTest assembleRelease
+          test -f app/build/outputs/apk/release/app-release-unsigned.apk || {
+            echo "::error::Die erwartete unsignierte Release-APK wurde nicht erzeugt."
+            exit 1
+          }
+      - name: APK mit dauerhaftem Schlüssel signieren und verifizieren
+        shell: bash
+        env:
+          GEO_SIGNING_KEYSTORE: ${{ secrets.GEO_SIGNING_KEYSTORE }}
+          GEO_SIGNING_PASSWORD: ${{ secrets.GEO_SIGNING_PASSWORD }}
+          GEO_SIGNING_CERT_SHA256: ${{ vars.GEO_SIGNING_CERT_SHA256 }}
         run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/geocheck-signing.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          printf '%s' "$GEO_SIGNING_KEYSTORE" | base64 --decode > "$work/geocheck.p12"
+          unset GEO_SIGNING_KEYSTORE
+          keytool -exportcert -alias geocheck -storetype PKCS12 \
+            -keystore "$work/geocheck.p12" -storepass:env GEO_SIGNING_PASSWORD \
+            -file "$work/cert.der"
+          actual="$(sha256sum "$work/cert.der" | cut -d' ' -f1)"
+          expected="${GEO_SIGNING_CERT_SHA256,,}"
+          [[ "$actual" == "$expected" ]] || {
+            echo "::error::Falscher Signaturschlüssel! Das Update würde bestehende Installationen nicht akzeptieren."
+            exit 1
+          }
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          input="$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/release/app-release-unsigned.apk"
           mkdir -p dist
-          cp "$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.3.apk
-      - name: Fertige APK kontrollieren
-        run: |
-          python3 - <<'PY'
-          import zipfile
-          with zipfile.ZipFile("dist/GeoCheck-V2.0.3.apk") as apk:
-              dex = b"".join(apk.read(n) for n in apk.namelist() if n.startswith("classes") and n.endswith(".dex"))
-              for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"EnrollmentConfig", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings", b"openAbout", b"ProjectInfo"]:
-                  assert marker in dex, f"Fehlt: {marker}"
-              print("Neue App-Funktionen in APK gefunden")
-          PY
+          apk="dist/GeoCheck-V${GEO_VERSION}.apk"
+          "$tools/zipalign" -P 16 -f 4 "$input" "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/geocheck.p12" --ks-type PKCS12 \
+            --ks-key-alias geocheck --ks-pass env:GEO_SIGNING_PASSWORD \
+            --key-pass env:GEO_SIGNING_PASSWORD --out "$apk" "$work/aligned.apk"
+          unset GEO_SIGNING_PASSWORD
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$work/verification.txt"
+          apk_cert="$(awk -F': ' '/^Signer #1 certificate SHA-256 digest:/{print tolower($2)}' "$work/verification.txt")"
+          [[ "$apk_cert" == "$expected" ]] || {
+            echo "::error::Signatur-Fingerabdruck der fertigen APK stimmt nicht."
+            exit 1
+          }
+          "$tools/aapt" dump badging "$apk" > "$work/badging.txt"
+          grep -F "package: name='de.presencecheck.v2'" "$work/badging.txt" | grep -F "versionCode='${GEO_VERSION_CODE}'" | grep -F "versionName='${GEO_VERSION}'" || {
+            echo "::error::APK-Anwendungs-ID oder Versionsdaten stimmen nicht."
+            exit 1
+          }
+          echo "Geprüfte Release-Signatur: $apk_cert"
       - name: APK hochladen
         uses: actions/upload-artifact@v6
         with:
-          name: GeoCheck-APK-V2.0.3
-          path: dist/GeoCheck-V2.0.3.apk
+          name: GeoCheck-APK-V${{ env.GEO_VERSION }}
+          path: dist/GeoCheck-V${{ env.GEO_VERSION }}.apk
           if-no-files-found: error
           retention-days: 14
