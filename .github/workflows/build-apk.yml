@@ -17,32 +17,36 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Aktuellen Quellcode entpacken
+        run: |
+          test -f GeoCheck-Android-V2.0.0.zip || { echo "GeoCheck-Android-V2.0.0.zip fehlt im Repository-Hauptverzeichnis."; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/geocheck-build"
+          unzip -q GeoCheck-Android-V2.0.0.zip -d "$GITHUB_WORKSPACE/geocheck-build"
+      - name: Quellcode kontrollieren
+        run: |
+          cd "$GITHUB_WORKSPACE/geocheck-build"
+          test -f settings.gradle
+          test -f build.gradle
+          grep -q "versionName '2.0.0'" app/build.gradle
+          grep -q GEOCHECK-CONFIG2 app/src/main/java/de/presencecheck/EnrollmentConfig.kt
+          grep -q GEOCHECK2 app/src/main/java/de/presencecheck/MessageCrypto.kt
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.11.1'
           cache-provider: basic
+          cache-disabled: true
       - name: Android SDK bereitstellen
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
-      - name: Aktuellen Quellcode entpacken
-        run: |
-          mkdir -p "$RUNNER_TEMP/presencecheck"
-          unzip -q GeoCheck-Android-V2.0.0.zip -d "$RUNNER_TEMP/presencecheck"
-      - name: Quellcode kontrollieren
-        run: |
-          cd "$RUNNER_TEMP/presencecheck"
-          grep -q "versionName '2.0.0'" app/build.gradle
-          grep -q GEOCHECK-CONFIG2 app/src/main/java/de/presencecheck/EnrollmentConfig.kt
-          grep -q GEOCHECK2 app/src/main/java/de/presencecheck/MessageCrypto.kt
       - name: APK kompilieren
         run: |
-          cd "$RUNNER_TEMP/presencecheck"
+          cd "$GITHUB_WORKSPACE/geocheck-build"
           gradle --no-daemon testDebugUnitTest assembleDebug
       - name: APK vorbereiten
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/presencecheck/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.0.apk
+          cp "$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.0.apk
       - name: Fertige APK kontrollieren
         run: |
           python3 - <<'PY'
