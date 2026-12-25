@@ -19,15 +19,15 @@ jobs:
           java-version: '17'
       - name: Aktuellen Quellcode entpacken
         run: |
-          test -f GeoCheck-Android-V2.0.0.zip || { echo "GeoCheck-Android-V2.0.0.zip fehlt im Repository-Hauptverzeichnis."; exit 1; }
+          test -f GeoCheck-Android-V2.0.1.zip || { echo "GeoCheck-Android-V2.0.1.zip fehlt im Repository-Hauptverzeichnis."; exit 1; }
           mkdir -p "$GITHUB_WORKSPACE/geocheck-build"
-          unzip -q GeoCheck-Android-V2.0.0.zip -d "$GITHUB_WORKSPACE/geocheck-build"
+          unzip -q GeoCheck-Android-V2.0.1.zip -d "$GITHUB_WORKSPACE/geocheck-build"
       - name: Quellcode kontrollieren
         run: |
           cd "$GITHUB_WORKSPACE/geocheck-build"
           test -f settings.gradle
           test -f build.gradle
-          grep -q "versionName '2.0.0'" app/build.gradle
+          grep -q "versionName '2.0.1'" app/build.gradle
           grep -q GEOCHECK-CONFIG2 app/src/main/java/de/presencecheck/EnrollmentConfig.kt
           grep -q GEOCHECK2 app/src/main/java/de/presencecheck/MessageCrypto.kt
       - name: Gradle einrichten
@@ -46,12 +46,12 @@ jobs:
       - name: APK vorbereiten
         run: |
           mkdir -p dist
-          cp "$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.0.apk
+          cp "$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.1.apk
       - name: Fertige APK kontrollieren
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile("dist/GeoCheck-V2.0.0.apk") as apk:
+          with zipfile.ZipFile("dist/GeoCheck-V2.0.1.apk") as apk:
               dex = b"".join(apk.read(n) for n in apk.namelist() if n.startswith("classes") and n.endswith(".dex"))
               for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"EnrollmentConfig", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings", b"openAbout", b"ProjectInfo"]:
                   assert marker in dex, f"Fehlt: {marker}"
@@ -60,7 +60,7 @@ jobs:
       - name: APK hochladen
         uses: actions/upload-artifact@v6
         with:
-          name: GeoCheck-APK-V2.0.0
-          path: dist/GeoCheck-V2.0.0.apk
+          name: GeoCheck-APK-V2.0.1
+          path: dist/GeoCheck-V2.0.1.apk
           if-no-files-found: error
           retention-days: 14
