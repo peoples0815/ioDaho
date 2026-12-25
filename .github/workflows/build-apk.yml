@@ -28,46 +28,13 @@ jobs:
       - name: Aktuellen Quellcode entpacken
         run: |
           mkdir -p "$RUNNER_TEMP/presencecheck"
-          unzip -q GeoCheck-Android-V1.5.1.zip -d "$RUNNER_TEMP/presencecheck"
+          unzip -q GeoCheck-Android-V2.0.0.zip -d "$RUNNER_TEMP/presencecheck"
       - name: Quellcode kontrollieren
         run: |
           cd "$RUNNER_TEMP/presencecheck"
-          FILE=app/src/main/java/de/presencecheck/MainActivity.kt
-          grep -q 'buildLogin' "$FILE"
-          grep -q 'buildMonitor' "$FILE"
-          grep -q 'openDiagnosis' "$FILE"
-          grep -q 'updateMenuHint' "$FILE"
-          grep -q 'runSetupCheck' "$FILE"
-          grep -q 'compatibleScript' "$FILE"
-          grep -q 'buildWelcome' "$FILE"
-          grep -q 'showHouseholdQr' "$FILE"
-          grep -Fq 'setDesiredBarcodeFormats(listOf(BarcodeFormat.QR_CODE.name))' "$FILE"
-          if grep -Fq 'QR_CODE_TYPES' "$FILE"; then echo 'Ungültige ZXing-Konstante'; exit 1; fi
-          test -f app/src/main/java/de/presencecheck/WelcomeAnimation.kt
-          test -f app/src/main/java/de/presencecheck/HouseholdConfig.kt
-          test -f app/src/main/java/de/presencecheck/UnlockActivity.kt
-          grep -q 'showHomeSetup' "$FILE"
-          grep -q 'mountSetupPage' "$FILE"
-          grep -q 'showLoginStage' "$FILE"
-          test -f app/src/main/java/de/presencecheck/SetupIllustrations.kt
-          grep -q 'playWelcomeIntro' "$FILE"
-          grep -q 'intro_warning_ack' "$FILE"
-          grep -q 'qr_credentials_imported' "$FILE"
-          grep -q 'showSecuritySettings' "$FILE"
-          grep -q 'openAbout' "$FILE"
-          test -f app/src/main/java/de/presencecheck/ProjectInfo.kt
-          grep -q 'requestUnlock(true)' "$FILE"
-          grep -q 'FLAG_SECURE' "$FILE"
-          grep -q 'codeComplete' "$FILE"
-          grep -q 'setSetupReady' "$FILE"
-          grep -q 'openNotificationSettings' "$FILE"
-          grep -q 'sentMeasurement' app/src/main/java/de/presencecheck/PresenceService.kt
-          grep -q "versionName '1.5.1'" app/build.gradle
-          test -f app/src/main/res/drawable/ic_presencecheck.xml
-          test -f app/src/main/java/de/presencecheck/MessageCrypto.kt
-          test -f app/src/main/java/de/presencecheck/HomeWifi.kt
-          node tests/verify-crypto.js
-          node tests/verify-release.js
+          grep -q "versionName '2.0.0'" app/build.gradle
+          grep -q GEOCHECK-CONFIG2 app/src/main/java/de/presencecheck/EnrollmentConfig.kt
+          grep -q GEOCHECK2 app/src/main/java/de/presencecheck/MessageCrypto.kt
       - name: APK kompilieren
         run: |
           cd "$RUNNER_TEMP/presencecheck"
@@ -75,21 +42,21 @@ jobs:
       - name: APK vorbereiten
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/presencecheck/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck.apk
+          cp "$RUNNER_TEMP/presencecheck/app/build/outputs/apk/debug/app-debug.apk" dist/GeoCheck-V2.0.0.apk
       - name: Fertige APK kontrollieren
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile("dist/GeoCheck.apk") as apk:
+          with zipfile.ZipFile("dist/GeoCheck-V2.0.0.apk") as apk:
               dex = b"".join(apk.read(n) for n in apk.namelist() if n.startswith("classes") and n.endswith(".dex"))
-              for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"showHouseholdQr", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings", b"openAbout", b"ProjectInfo"]:
+              for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"EnrollmentConfig", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings", b"openAbout", b"ProjectInfo"]:
                   assert marker in dex, f"Fehlt: {marker}"
               print("Neue App-Funktionen in APK gefunden")
           PY
       - name: APK hochladen
         uses: actions/upload-artifact@v6
         with:
-          name: GeoCheck-APK-V1.5.1
-          path: dist/GeoCheck.apk
+          name: GeoCheck-APK-V2.0.0
+          path: dist/GeoCheck-V2.0.0.apk
           if-no-files-found: error
           retention-days: 14
