@@ -13,8 +13,8 @@ GeoCheck ist eine Android-App zur Anwesenheitserkennung in Verbindung mit ioBrok
 
 | | |
 | --- | --- |
-| Android-App | **V2.0.3 (Testversion)** |
-| Empfohlener ioBroker-Adapter | **V0.1.7** (Profilbilder, 48-h-Historie und VIS-Karten) |
+| Android-App | **V2.0.4 (Testversion)** |
+| Empfohlener ioBroker-Adapter | **V0.1.8** (Profilbilder, 48-h-Historie und VIS-Karten) |
 | Betriebssystem | Android 8 oder neuer mit Google Play-Diensten |
 | Nachrichtenübertragung | Telegram-Direktchat mit einem Bot |
 | Verschlüsselung | AES-256-GCM mit individuellem Bewohner-Schlüssel |
@@ -70,7 +70,7 @@ Die App überträgt im Normalbetrieb **keine laufenden GPS-Koordinaten**. Sie se
 ### Für jeden Bewohner
 
 - Android 8 (API 26) oder neuer mit Google Play-Diensten.
-- Eigenes Telegram-Konto mit Zugriff auf Anmeldecode und gegebenenfalls Zwei-Faktor-Passwort.
+- Eigenes Telegram-Konto mit Zugriff auf Anmeldecode und gegebenenfalls Zwei-Faktor-Passwort. In der EU ist Telegram laut [Nutzungsbedingungen](https://telegram.org/tos) erst ab 18 Jahren zulässig.
 - Internetzugang, präzise Standortberechtigung und aktivierter Standortdienst.
 - Persönlicher, gültiger QR-Code aus dem GeoCheck-Adapter.
 
@@ -79,7 +79,7 @@ Die App überträgt im Normalbetrieb **keine laufenden GPS-Koordinaten**. Sie se
 - ioBroker mit Node.js 20 oder neuer, js-controller 5 oder neuer und Admin 7.8.20 oder neuer.
 - Ein dedizierter Telegram-Bot.
 - Telegram API-ID und API-Hash.
-- [GeoCheck-Adapter V0.1.7](https://github.com/peoples0815/ioBroker.geocheck).
+- [GeoCheck-Adapter V0.1.8](https://github.com/peoples0815/ioBroker.geocheck).
 - Heimatkoordinaten, drei Entfernungsradien und optional Heim-WLAN-Namen.
 
 Der bisherige Telegram-Adapter und das PresenceCheck-JavaScript werden für den neuen GeoCheck-Adapter nicht benötigt.
@@ -87,11 +87,11 @@ Der bisherige Telegram-Adapter und das PresenceCheck-JavaScript werden für den 
 ### Android-App herunterladen und installieren
 
 1. Öffne [Releases](https://github.com/peoples0815/GeoCheck/releases) und wähle, sofern veröffentlicht, die passende App-Version.
-2. Lade die installierbare Datei **GeoCheck-V2.0.3.apk** herunter. Ein ZIP mit Quellcode ist keine installierbare APK.
+2. Lade die installierbare Datei **GeoCheck-V2.0.4.apk** herunter. Ein ZIP mit Quellcode ist keine installierbare APK.
 3. Öffne die APK auf dem Smartphone. Android kann dich bitten, die Installation aus dieser vertrauenswürdigen Quelle zuzulassen. Nur eine vom Projekt bereitgestellte APK installieren.
 4. Öffne **GeoCheck**.
 
-Die App der Version 2.x wird getrennt von der bisherigen V1-App installiert. Stoppe deren laufende Überwachung vor der Neueinrichtung. Bei einem regulären Update innerhalb der Version 2.x mit gleicher APK-Signatur bleiben die Einstellungen bestehen.
+Die App der Version 2.x wird getrennt von der bisherigen V1-App installiert. Stoppe deren laufende Überwachung vor der Neueinrichtung. Bei einem regulären Update innerhalb der Version 2.x mit gleicher APK-Signatur bleiben die Einstellungen bestehen. Installiere die neue APK direkt über die vorhandene App; deinstalliere sie vorher nicht. APKs mit einer anderen Signatur (z. B. frühere Debug-Builds) sind nicht als direktes Update installierbar.
 
 ## 3. Telegram einmalig einrichten
 
@@ -216,10 +216,14 @@ Bestätige die drei Radien (HOME, NEARBY, Heimweg). Der Heimwegstatus ist ein zu
 ### 5.5 Heimnetzwerke einrichten
 
 - **Aktuelles WLAN übernehmen** fügt das aktuell verbundene WLAN hinzu.
-- **Verfügbare WLANs anzeigen** zeigt die durch Android auslesbaren WLANs.
+- **Verfügbare WLANs anzeigen** stößt einen WLAN-Scan an und zeigt die auslesbaren WLAN-Namen. Android kann neue Scans begrenzen; dann werden vorhandene Ergebnisse angezeigt und gekennzeichnet.
 - **WLAN hinzufügen** erlaubt die manuelle SSID-Eingabe, falls Android keine Liste liefert.
 - **Speichern** übernimmt die Auswahl.
 - **Nur GPS – kein WLAN** deaktiviert die zusätzliche WLAN-Erkennung.
+
+Bei beiden WLAN-Schaltflächen fordert GeoCheck den **präzisen Standortzugriff** an, sofern er noch nicht gewährt wurde. Android benötigt diese Berechtigung auch zum Auslesen von WLAN-Namen. Wähle „Genauer Standort“ und „Nur während der Nutzung der App“. Ein bereits gewährter Standortzugriff wird nicht erneut abgefragt. WLAN und die Standortdienste des Geräts müssen eingeschaltet sein. GeoCheck zeigt konkrete Hinweise an, wenn eine Voraussetzung fehlt. Bei verweigerter Berechtigung kann die Freigabe über die App-Einstellungen nachgeholt werden.
+
+Die Heimnetzwerksuche lässt sich nach der Einrichtung über das Drei-Punkte-Menü öffnen, wenn die Überwachung gestoppt ist. Wenn die WLAN-Berechtigung fehlt, wird die WLAN-Erkennung nicht als Abwesenheit gewertet. Der GPS-Status wird davon unabhängig ermittelt. Es gibt keine laufenden WLAN-Scans im Hintergrund.
 
 Das WLAN-Passwort wird nicht abgefragt. Es zählt die tatsächliche aktive Verbindung, nicht das bloße Vorhandensein eines WLANs in der Umgebung.
 
@@ -428,7 +432,7 @@ Ein fremder Nutzer kann einen öffentlichen Telegram-Bot technisch anschreiben. 
 | „Freigabe ausstehend“ | Noch keine normale Meldungsübernahme. Administrator muss genau die betreffende numerische ID bestätigen. |
 | Start-Schaltfläche gesperrt | Einrichtung vollständig abschließen, Geräteberechtigungen und ioBroker-Verbindungstest prüfen. |
 | GPS zeigt UNKNOWN | Präzisen Standort gewähren, Standortdienst einschalten, Messgenauigkeit, Fix-Alter und Koordinaten prüfen. |
-| Heim-WLAN wird nicht erkannt | Prüfe aktive Verbindung, genaue SSID und Standortfreigabe. Bei leerer WLAN-Liste SSID manuell hinzufügen. |
+| Heim-WLAN wird nicht erkannt / WLAN-Liste leer | Überwachung stoppen, Heimnetzwerksuche öffnen, Standortzugriff auf „Genau“ stellen, WLAN und Standortdienste einschalten und „Verfügbare WLANs anzeigen“ antippen. Android kann Scans begrenzen; ggf. später erneut suchen oder SSID exakt manuell hinzufügen. |
 | Bei gesperrtem Handy keine neuen Meldungen | Prüfe laufenden Vordergrunddienst, Akkuoptimierung, Standortberechtigung, Internet und Diagnose. |
 | Telegram bestätigt, ioBroker aktualisiert sich nicht | `last_seen`, Adapter-Log, Freigabe, App-/Adapter-Kompatibilität und Gerätezeit prüfen. Bei gestoppter Überwachung Verbindung testen. |
 | Nach Stoppen steht in ioBroker weiterhin HOME | Der letzte Wert bleibt bis zum Statusablauf bestehen, dann UNKNOWN. |
@@ -441,7 +445,8 @@ Bei einer Fehlermeldung unter [GitHub Issues](https://github.com/peoples0815/Geo
 
 | Android-App | IoBroker-Anbindung | Änderungen für Anwender |
 | --- | --- | --- |
-| **V2.0.3** | **GeoCheck-Adapter V0.1.7 empfohlen** | Einheitlicher App-Name GeoCheck, vollständige bebilderte Anwenderanleitung, hervorgehobener Sicherheitshinweis. |
+| **V2.0.4** | **GeoCheck-Adapter V0.1.8 empfohlen** | Aktive WLAN-Suche, gezielte Berechtigungsabfrage, klare Hinweise bei fehlenden Freigaben, WLAN- und Standortdiensten; keine Hintergrundscans. |
+| V2.0.3 | GeoCheck-Adapter V0.1.7 empfohlen | Einheitlicher App-Name GeoCheck, vollständige bebilderte Anwenderanleitung, hervorgehobener Sicherheitshinweis. |
 | V2.0.2 | GeoCheck-Adapter V0.1.7 | Automatische verschlüsselte Profilbild-Synchronisierung und Diagnosebestätigung; Adapter mit 48-h-Historie und VIS-1/2-Karte. |
 | V2.0.1 | GeoCheck-Adapter V0.1.5 oder neuer | Live-Freigabe, verschlüsselte Empfangsbestätigung und Wartephase bis zu fünf Minuten. |
 | V2.0.0 | GeoCheck-Adapter V0.1.x | Direkte Telegram-Anbindung, persönliche QR-Einladungen, individueller AES-256-Schlüssel, ausdrückliche Benutzerfreigabe, neue Adapter-Datenpunkte, Sperren/Widerrufen/Löschen, Verbindungstest mit Adapter, separate Testinstallation. |
@@ -455,7 +460,7 @@ Bei einer Fehlermeldung unter [GitHub Issues](https://github.com/peoples0815/Geo
 
 **GeoCheck V2 ist nicht abwärtskompatibel mit dem früheren PresenceCheck-/GeoCheck-JavaScript.** V2 benötigt den neuen Adapter und eine neue persönliche Einladung. V1.5.1 bleibt für bisherige Installationen separat verfügbar.
 
-V2.0.3 ist eine Testversion. Die Zuverlässigkeit muss auf den verwendeten Android-Geräten und in der eigenen ioBroker-Installation geprüft werden.
+V2.0.4 ist eine Testversion. Die Zuverlässigkeit muss auf den verwendeten Android-Geräten und in der eigenen ioBroker-Installation geprüft werden.
 
 ---
 
