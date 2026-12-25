@@ -1,0 +1,67 @@
+name: GeoCheck Signaturschlüssel einmalig erstellen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  create:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Java einrichten
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Geschützten Signaturschlüssel einmalig erzeugen
+        shell: bash
+        env:
+          GEO_SIGNING_PASSWORD: ${{ secrets.GEO_SIGNING_PASSWORD }}
+          GEO_REPO_PRIVATE: ${{ github.event.repository.private }}
+          GEO_EXISTING_KEY: ${{ secrets.GEO_SIGNING_KEYSTORE }}
+          GEO_EXISTING_FINGERPRINT: ${{ vars.GEO_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [[ "$GEO_REPO_PRIVATE" != "true" ]]; then
+            echo "::error::Die einmalige Schlüsselerstellung nur in einem privaten, vertrauenswürdigen Repository durchführen."
+            exit 1
+          fi
+          if [[ -n "$GEO_EXISTING_KEY" || -n "$GEO_EXISTING_FINGERPRINT" ]]; then
+            echo "::error::Es ist bereits eine Signatur eingerichtet. Keinen neuen Schlüssel erzeugen."
+            exit 1
+          fi
+          unset GEO_EXISTING_KEY
+          if [[ ${#GEO_SIGNING_PASSWORD} -lt 20 ]]; then
+            echo "::error::Repository-Secret GEO_SIGNING_PASSWORD mit mindestens 20 zufälligen Zeichen anlegen."
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/geocheck-signing"
+          keytool -genkeypair -v -noprompt -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/geocheck-signing/geocheck-signing.p12" \
+            -alias geocheck -keyalg RSA -keysize 3072 -validity 36500 \
+            -dname "CN=GeoCheck, O=GeoCheck" \
+            -storepass:env GEO_SIGNING_PASSWORD -keypass:env GEO_SIGNING_PASSWORD
+          keytool -exportcert -alias geocheck -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/geocheck-signing/geocheck-signing.p12" \
+            -storepass:env GEO_SIGNING_PASSWORD \
+            -file "$RUNNER_TEMP/geocheck-signing-cert.der"
+          sha256sum "$RUNNER_TEMP/geocheck-signing-cert.der" | cut -d' ' -f1 \
+            > "$RUNNER_TEMP/geocheck-signing/certificate-sha256.txt"
+          echo "Öffentlicher Zertifikat-Fingerabdruck (SHA-256):"
+          cat "$RUNNER_TEMP/geocheck-signing/certificate-sha256.txt"
+      - name: Passwortgeschützten Schlüsselspeicher einmalig herunterladen
+        uses: actions/upload-artifact@v6
+        with:
+          name: GeoCheck-signing-key-EINMALIG
+          path: |
+            ${{ runner.temp }}/geocheck-signing/geocheck-signing.p12
+            ${{ runner.temp }}/geocheck-signing/certificate-sha256.txt
+          if-no-files-found: error
+          retention-days: 1
+      - name: Temporäre Schlüsseldatei entfernen
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/geocheck-signing/geocheck-signing.p12" \
+                "$RUNNER_TEMP/geocheck-signing-cert.der"
