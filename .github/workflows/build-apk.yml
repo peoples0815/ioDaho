@@ -28,7 +28,7 @@ jobs:
       - name: Aktuellen Quellcode entpacken
         run: |
           mkdir -p "$RUNNER_TEMP/presencecheck"
-          unzip -q GeoCheck-Android-V1.5.0.zip -d "$RUNNER_TEMP/presencecheck"
+          unzip -q GeoCheck-Android-V1.5.1.zip -d "$RUNNER_TEMP/presencecheck"
       - name: Quellcode kontrollieren
         run: |
           cd "$RUNNER_TEMP/presencecheck"
@@ -54,13 +54,15 @@ jobs:
           grep -q 'intro_warning_ack' "$FILE"
           grep -q 'qr_credentials_imported' "$FILE"
           grep -q 'showSecuritySettings' "$FILE"
+          grep -q 'openAbout' "$FILE"
+          test -f app/src/main/java/de/presencecheck/ProjectInfo.kt
           grep -q 'requestUnlock(true)' "$FILE"
           grep -q 'FLAG_SECURE' "$FILE"
           grep -q 'codeComplete' "$FILE"
           grep -q 'setSetupReady' "$FILE"
           grep -q 'openNotificationSettings' "$FILE"
           grep -q 'sentMeasurement' app/src/main/java/de/presencecheck/PresenceService.kt
-          grep -q "versionName '1.5.0'" app/build.gradle
+          grep -q "versionName '1.5.1'" app/build.gradle
           test -f app/src/main/res/drawable/ic_presencecheck.xml
           test -f app/src/main/java/de/presencecheck/MessageCrypto.kt
           test -f app/src/main/java/de/presencecheck/HomeWifi.kt
@@ -80,14 +82,14 @@ jobs:
           import zipfile
           with zipfile.ZipFile("dist/GeoCheck.apk") as apk:
               dex = b"".join(apk.read(n) for n in apk.namelist() if n.startswith("classes") and n.endswith(".dex"))
-              for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"showHouseholdQr", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings"]:
+              for marker in [b"buildLogin", b"buildMonitor", b"openDiagnosis", b"sentMeasurement", b"MessageCrypto", b"HomeWifi", b"updateMenuHint", b"runSetupCheck", b"checkIoBroker", b"openNotificationSettings", b"AppNotifications", b"compatibleScript", b"buildWelcome", b"WelcomeAnimation", b"HouseholdConfig", b"showHouseholdQr", b"UnlockActivity", b"showHomeSetup", b"codeComplete", b"setSetupReady", b"playWelcomeIntro", b"showSecuritySettings", b"openAbout", b"ProjectInfo"]:
                   assert marker in dex, f"Fehlt: {marker}"
               print("Neue App-Funktionen in APK gefunden")
           PY
       - name: APK hochladen
         uses: actions/upload-artifact@v6
         with:
-          name: GeoCheck-APK-V1.5.0
+          name: GeoCheck-APK-V1.5.1
           path: dist/GeoCheck.apk
           if-no-files-found: error
           retention-days: 14
