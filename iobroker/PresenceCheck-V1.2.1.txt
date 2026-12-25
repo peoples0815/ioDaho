@@ -1,0 +1,356 @@
+// =============================================================================
+// GeoCheck / PresenceCheck – ioBroker-Script V1.2.1 (Testversion)
+// App-Kompatibilität: GeoCheck V1.3.0–V1.5.1 (GEOCHECK1; Verbindungstest ab V1.4.0; Script-Code unverändert)
+// Projektinitiator und Entwickler: peoples0815 | © 2026 peoples0815
+// GitHub: https://github.com/peoples0815/GeoCheck
+// Protokoll: GEOCHECK1, AES-256-GCM / PBKDF2
+// Altversionen V1.0.0–V1.2.0: nur optionaler Klartext-Testmodus.
+// Teststand: automatisierte Script-Tests bestanden; Android-Praxistest offen.
+// =============================================================================
+// Verschlüsselte App-Meldungen; UniFi optional als positive Rückfallebene.
+// Kompatible Datenpunkte, AEAD, Gültigkeitsprüfung, Abwesenheitsverzögerung.
+// -----------------------------------------------------------------------------
+// 01 | Allgemeine Einstellungen
+// -----------------------------------------------------------------------------
+const root = '0_userdata.0.PresenceCheck.';
+const TEST_MODE = false; // Nur protokollieren; keine Ergebnisdatenpunkte schreiben.
+const logLevel = 1; // 0 = Warnungen/Fehler, 1 = Statuswechsel, 2 = zusätzlich Meldungen
+const gpsTimeoutMin = 45;
+const wifiTimeoutMin = 5;
+const awayDelaySec = 120;
+const checkIntervalSec = 15;
+const MESSAGE_CODE = ''; // Genau 8 ASCII-Zeichen, mindestens Buchstabe, Zahl, Sonderzeichen. Privat festlegen!
+const ALLOW_LEGACY_PLAINTEXT = false; // Nur für kontrollierten Altversions-Test, nie für Normalbetrieb.
+const crypto = require('crypto'); // Node.js-Bordmittel des JavaScript-Adapters.
+
+// -----------------------------------------------------------------------------
+// 02 | Externe Datenpunkte
+// -----------------------------------------------------------------------------
+const sensors = {
+    telegram: 'telegram.1.communicate.request',
+    telegramChat: 'telegram.1.communicate.requestChatId'
+};
+
+// -----------------------------------------------------------------------------
+// 03 | Personenliste
+// -----------------------------------------------------------------------------
+const personConfig = [
+    {
+        name:         'MaxMustermann',
+        telegramName: 'Max Mustermann',
+        telegramID:   '', // Pflicht: eigene positive numerische Direktchat-ID (nicht Kanal-ID).
+        availableID:  'alias.0.Bewohner.MaxMustermann.AVAILABLE',
+        lastSeenID:   'alias.0.Bewohner.MaxMustermann.last_seen',
+        healthID:     null // Optional: bestätigter Boolean des UniFi-Verbindungsstatus.
+    },
+];
+
+// -----------------------------------------------------------------------------
+// 04 | Laufzeitvariablen und Statusdefinitionen
+// -----------------------------------------------------------------------------
+const states = ['HOME', 'AWAY', 'RETURNING', 'NEARBY', 'UNKNOWN'];
+const runtime = new Map();
+const warned = new Set();
+const checkNonces = new Map();
+let ready = false;
+
+// -----------------------------------------------------------------------------
+// 05 | Allgemeine Hilfsfunktionen
+// -----------------------------------------------------------------------------
+function read(id) {
+    if (!id || !existsState(id)) return null;
+    const state = getState(id);
+    if (!state || state.val === null || state.val === undefined || state.q || state.ack !== true) return null;
+    return state.val;
+}
+function directChatId(value) {
+    const s = typeof value === 'number' || typeof value === 'string' ? String(value) : '';
+    return /^[1-9]\d{0,15}$/.test(s) && Number.isSafeInteger(Number(s)) ? s : null;
+}
+function path(person) { return root + 'persons.' + person.name + '.'; }
+function publish(id, value) {
+    if (!TEST_MODE && read(id) !== value) setState(id, value, true);
+}
+function warnOnce(key, text) {
+    if (!warned.has(key)) { warned.add(key); log('PresenceCheck: ' + text, 'warn'); }
+}
+async function create(id, value, name, desc) {
+    if (existsState(id)) {
+        const obj = getObject(id);
+        if (!obj || obj.common.type !== typeof value) throw new Error('Datenpunkttyp ungültig: ' + id);
+        return;
+    }
+    await createStateAsync(id, value, {
+        name: name, desc: desc, type: typeof value, read: true, write: false,
+        role: typeof value === 'boolean' ? 'indicator' : 'state'
+    });
+}
+// Unix-Sekunden, Unix-Millisekunden, ISO-Datum oder deutsches Datum mit Uhrzeit.
+function timestamp(value) {
+    if (typeof value === 'string') {
+        const text = value.trim();
+        if (/^\d+(\.\d+)?$/.test(text)) return timestamp(Number(text));
+        const de = text.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})[,]?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (de) {
+            const [, d,m,y,h,min,s] = de;
+            const date = new Date(+y,+m-1,+d,+h,+min,+(s || 0));
+            return date.getFullYear() === +y && date.getMonth() === +m-1 && date.getDate() === +d && date.getHours() === +h && date.getMinutes() === +min && date.getSeconds() === +(s || 0) ? date.getTime() : 0;
+        }
+        if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(text)) return 0;
+        const parsed = Date.parse(text);
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0;
+    return value < 1e11 ? value * 1000 : value;
+}
+function fresh(time, minutes, now) {
+    return time > 0 && time <= now && now - time <= minutes * 60000;
+}
+
+// -----------------------------------------------------------------------------
+// 06 | Datenpunktbeschreibungen und Initialisierung
+// -----------------------------------------------------------------------------
+const personStates = {
+    presence: ['UNKNOWN', 'Anwesenheitsstatus', 'Kombinierter Status: HOME, AWAY, RETURNING, NEARBY oder UNKNOWN.'],
+    home: [false, 'Anwesend', 'Nur bei bestätigtem HOME.'],
+    away: [false, 'Abwesend', 'Bei bestätigtem AWAY nach Verzögerung.'],
+    returning: [false, 'Auf dem Heimweg', 'Bei erkannter Annäherung.'],
+    nearby: [false, 'In der Nähe', 'Bei NEARBY.'],
+    wifi: ['UNKNOWN', 'WLAN-Status', 'HOME, AWAY oder UNKNOWN; keine doppelte Speicherung von last_seen.'],
+    gps: ['UNKNOWN', 'GeoCheck-App-Status', 'Letzter gültiger App-Status GPS/WLAN; bestehende ID gps bleibt kompatibel.'],
+    lastSeen: ['', 'Letzte App-Meldung', 'Empfangszeit der letzten akzeptierten Meldung (ISO-Format).']
+};
+const houseStates = {
+    someoneHome: [false, 'Jemand anwesend', 'Mindestens eine Person meldet HOME.'],
+    everyoneAway: [false, 'Alle abwesend', 'Alle Personen melden ausdrücklich AWAY.'],
+    someoneReturning: [false, 'Jemand auf dem Heimweg', 'Mindestens eine Person meldet RETURNING.'],
+    presenceUnknown: [true, 'Anwesenheit unklar', 'Mindestens eine Person meldet UNKNOWN.']
+};
+async function createStates(p, definitions) {
+    for (const [key, [value, name, desc]] of Object.entries(definitions)) await create(p + key, value, name, desc);
+}
+
+// -----------------------------------------------------------------------------
+// 07 | Telegram-Kommunikation
+// -----------------------------------------------------------------------------
+function codeValid(code) {
+    return typeof code === 'string' && /^[!-~]{8}$/.test(code) &&
+        /[A-Za-z]/.test(code) && /[0-9]/.test(code) && /[^A-Za-z0-9]/.test(code);
+}
+function decodePart(text, expected) {
+    if (!/^[A-Za-z0-9_-]+$/.test(text)) throw new Error('Format');
+    const data = Buffer.from(text, 'base64url');
+    if (data.toString('base64url') !== text || (expected && data.length !== expected)) throw new Error('Länge');
+    return data;
+}
+function decrypt(text) {
+    // AES-256-GCM; 16 Byte Salt, 12 Byte IV, letzter Block 16 Byte GCM-Tag.
+    const fields = text.split('|');
+    if (fields.length !== 4 || fields[0] !== 'GEOCHECK1' || text.length > 1024 || !codeValid(MESSAGE_CODE)) throw new Error('Format');
+    const salt = decodePart(fields[1], 16);
+    const iv = decodePart(fields[2], 12);
+    const combined = decodePart(fields[3]);
+    if (combined.length <= 16) throw new Error('Format');
+    const key = crypto.pbkdf2Sync(MESSAGE_CODE, salt, 600000, 32, 'sha256');
+    try {
+        const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
+        d.setAAD(Buffer.from('GEOCHECK1', 'ascii'));
+        d.setAuthTag(combined.subarray(combined.length - 16));
+        return Buffer.concat([d.update(combined.subarray(0, -16)), d.final()]).toString('utf8');
+    } finally { key.fill(0); }
+}
+function encrypt(plain) {
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+    const key = crypto.pbkdf2Sync(MESSAGE_CODE, salt, 600000, 32, 'sha256');
+    try {
+        const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+        c.setAAD(Buffer.from('GEOCHECK1', 'ascii'));
+        const data = Buffer.concat([c.update(plain, 'utf8'), c.final(), c.getAuthTag()]);
+        return ['GEOCHECK1', salt.toString('base64url'), iv.toString('base64url'), data.toString('base64url')].join('|');
+    } finally { key.fill(0); }
+}
+// Einmalige, verschlüsselte Rückantwort im Direktchat. Kein Status wird geschrieben.
+function replyToCheck(plain, person, chat) {
+    const m = plain.match(/^GEOCHECK_CHECK\|([a-zA-Z0-9_-]+)\|(\d{13})\|([a-f0-9]{32})$/);
+    if (!m) return;
+    const [, name, time, nonce] = m;
+    const now = Date.now();
+    if (name !== person.name || directChatId(person.telegramID) !== chat ||
+        Math.abs(now - Number(time)) > 120000) return;
+    const adapter = sensors.telegram.match(/^(telegram\.\d+)\./)?.[1];
+    if (!adapter) return;
+    // Wiederholung des gleichen Tests abweisen; begrenzt auf aktuelle Tests.
+    for (const [k,v] of checkNonces) if (now - v > 120000) checkNonces.delete(k);
+    if (checkNonces.has(nonce) || checkNonces.size >= 256) return;
+    checkNonces.set(nonce, now);
+    const points = Object.keys(personStates).every(k => existsState(path(person) + k)) &&
+        Object.keys(houseStates).every(k => existsState(root + 'status.' + k));
+    const logic = decide('UNKNOWN', 'HOME') === 'HOME' &&
+        decide('UNKNOWN', 'AWAY') === 'AWAY' && decide('UNKNOWN', 'UNKNOWN') === 'UNKNOWN' &&
+        decide('HOME', 'UNKNOWN') === 'HOME' && decide('UNKNOWN', 'NEARBY') === 'NEARBY';
+    const result = TEST_MODE ? 'TESTMODE' : points && logic ? 'OK' : 'CHECK_FAILED';
+    try {
+        sendTo(adapter, 'send', { chatId: Number(chat), text: encrypt('GEOCHECK_ACK|' + name + '|' + nonce + '|' + now + '|1.2.1|' + result) });
+        log('GeoCheck: Verbindungstest ' + name + ' – ' + result + ' (Antwort an Direktchat übergeben)');
+    } catch (_) { log('GeoCheck: Verbindungstest-Antwort fehlgeschlagen.', 'warn'); }
+}
+
+function receive(event) {
+    if (!ready || !event.state || event.state.q || event.state.ack !== true) return;
+    const text = event.state.val;
+    if (typeof text !== 'string' || text.length > 1200) return;
+    const wrapped = text.match(/^\[([^\]]+)\](.+)$/);
+    if (!wrapped) return;
+    const [, sender, body] = wrapped;
+    if (!body.startsWith('GEOCHECK1|') && !body.startsWith('PRESENCECHECK|')) return;
+    // Positiver Direktchat UND exakt hinterlegter Absender sind Pflicht – vor Entschlüsselung.
+    // Adapter liefert Text/Chat-ID getrennt; die Nutzerfreigabe bleibt zusätzlich erforderlich.
+    const chat = directChatId(read(sensors.telegramChat));
+    if (!chat) { warnOnce('unknownChat', 'Fehlende/ungültige Direktchat-ID oder Gruppen-/Kanalnachricht abgewiesen.'); return; }
+    const person = personConfig.find(p => directChatId(p.telegramID) === chat && p.telegramName === sender);
+    if (!person) { warnOnce('unknownSender', 'Unbekannter Absender oder nicht freigegebene Direktchat-ID abgewiesen.'); return; }
+    let plain;
+    if (body.startsWith('GEOCHECK1|')) {
+        try { plain = decrypt(body); }
+        catch (_) { warnOnce('decrypt:' + sender, 'Verschlüsselte Meldung abgewiesen: Code oder Integrität ungültig.'); return; }
+    } else {
+        if (!ALLOW_LEGACY_PLAINTEXT) { warnOnce('legacy', 'Unverschlüsselte Meldung abgewiesen.'); return; }
+        plain = body;
+    }
+    if (body.startsWith('GEOCHECK1|') && plain.startsWith('GEOCHECK_CHECK|')) {
+        replyToCheck(plain, person, chat);
+        return;
+    }
+    const match = plain.match(/^PRESENCECHECK\|([a-zA-Z0-9_-]+)\|(HOME|AWAY|NEARBY|RETURNING|UNKNOWN)(?:\|(\d{13}))?(?:\|(GPS|WIFI|BOTH|NONE))?$/);
+    if (!match) return;
+    const [, name, status, measurement, source] = match;
+    if (body.startsWith('GEOCHECK1|') && (!measurement || !source)) return;
+    if (name !== person.name) {
+        warnOnce('personMismatch', 'Personenkennung passt nicht zur freigegebenen Direktchat-ID.'); return;
+    }
+    const now = Date.now();
+    const time = measurement ? Number(measurement) : now;
+    const data = runtime.get(name);
+    if (!fresh(time, gpsTimeoutMin, now) || time <= data.gpsTime) return;
+    data.gps = status;
+    data.gpsTime = time;
+    data.received = now;
+    if (logLevel >= 2) log('GeoCheck: ' + name + ' – App ' + status + ' (' + (source || 'LEGACY') + ')');
+    evaluateAll();
+}
+
+// -----------------------------------------------------------------------------
+// 08 | UniFi-Anwesenheit und Datenqualität
+// -----------------------------------------------------------------------------
+function wifiStatus(person, now) {
+    const available = read(person.availableID);
+    const seen = timestamp(read(person.lastSeenID));
+    if (typeof available !== 'boolean') return 'UNKNOWN';
+    if (person.healthID && read(person.healthID) !== true) return 'UNKNOWN';
+    if (!seen || seen > now) {
+        warnOnce('seen:' + person.name, person.name + ': last_seen fehlt oder Zeitformat ungültig.');
+        return 'UNKNOWN';
+    }
+    if (available) return fresh(seen, wifiTimeoutMin, now) ? 'HOME' : 'UNKNOWN';
+    // Ein alter last_seen ist bei Abwesenheit normal. Ohne Health-Signal kann
+    // ein eingefrorener false-Wert jedoch nicht sicher erkannt werden.
+    if (person.healthID) return 'AWAY';
+    return fresh(seen, wifiTimeoutMin, now) ? 'AWAY' : 'UNKNOWN';
+}
+
+// -----------------------------------------------------------------------------
+// 09 | Zentrale Anwesenheitslogik
+// -----------------------------------------------------------------------------
+function decide(wifi, gps) {
+    // App ist primär; UniFi nur positive Rückfallebene, wenn App-Status fehlt.
+    if (gps !== 'UNKNOWN') return gps;
+    return wifi === 'HOME' ? 'HOME' : 'UNKNOWN';
+}
+function evaluate(person, now) {
+    const data = runtime.get(person.name);
+    const wifi = wifiStatus(person, now);
+    const gps = fresh(data.gpsTime, gpsTimeoutMin, now) ? data.gps : 'UNKNOWN';
+    let next = decide(wifi, gps);
+    if (next === 'AWAY') {
+        if (data.awaySince === null) data.awaySince = now;
+        if (now - data.awaySince < awayDelaySec * 1000) next = 'UNKNOWN';
+    } else data.awaySince = null;
+    if (next !== data.presence && logLevel >= 1) log('PresenceCheck: ' + person.name + ' – ' + data.presence + ' -> ' + next + ' (WLAN: ' + wifi + ', GPS: ' + gps + ')');
+    data.presence = next;
+    const p = path(person);
+    const values = { presence: next, home: next === 'HOME', away: next === 'AWAY', returning: next === 'RETURNING', nearby: next === 'NEARBY', wifi: wifi, gps: gps, lastSeen: data.received ? new Date(data.received).toISOString() : '' };
+    for (const [key, value] of Object.entries(values)) publish(p + key, value);
+    return next;
+}
+
+// -----------------------------------------------------------------------------
+// 10 | Gesamtauswertung
+// -----------------------------------------------------------------------------
+function evaluateAll() {
+    if (!ready) return;
+    try {
+        const now = Date.now();
+        const results = personConfig.map(person => evaluate(person, now));
+        const values = {
+            someoneHome: results.includes('HOME'),
+            everyoneAway: results.length > 0 && results.every(s => s === 'AWAY'),
+            someoneReturning: results.includes('RETURNING'),
+            presenceUnknown: results.includes('UNKNOWN')
+        };
+        for (const [key, value] of Object.entries(values)) publish(root + 'status.' + key, value);
+    } catch (error) {
+        publish(root + 'status.everyoneAway', false);
+        publish(root + 'status.presenceUnknown', true);
+        log('PresenceCheck Auswertungsfehler: ' + error, 'error');
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 11 | Initialisierung und Ereignistrigger
+// -----------------------------------------------------------------------------
+function validateConfiguration() {
+    const names = new Set(), chatIds = new Set();
+    if (!codeValid(MESSAGE_CODE) && !ALLOW_LEGACY_PLAINTEXT) throw new Error('MESSAGE_CODE fehlt oder ist ungültig (8 ASCII-Zeichen mit Buchstabe, Zahl und Sonderzeichen).');
+    if (!personConfig.length) throw new Error('Keine Personen konfiguriert');
+    const adapter = sensors.telegram.match(/^(telegram\.\d+)\.communicate\.request$/)?.[1];
+    if (!adapter || sensors.telegramChat !== adapter + '.communicate.requestChatId') throw new Error('Telegram-Eingabe und Direktchat-ID müssen zur selben Telegram-Instanz gehören.');
+    for (const id of [sensors.telegram, sensors.telegramChat]) {
+        if (!existsState(id)) throw new Error('Telegram-Datenpunkt fehlt: ' + id);
+    }
+    for (const person of personConfig) {
+        if (typeof person.name !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(person.name) || names.has(person.name)) throw new Error('Ungültige oder doppelte Personenkennung: ' + person.name);
+        if (typeof person.telegramName !== 'string' || !person.telegramName.trim() || /[\]\r\n]/.test(person.telegramName)) throw new Error('Ungültiger Telegram-Absender: ' + person.name);
+        const chat = directChatId(person.telegramID);
+        if (!chat || chatIds.has(chat)) throw new Error('Fehlende, ungültige oder doppelte telegramID: ' + person.name);
+        names.add(person.name);
+        chatIds.add(chat);
+    }
+}
+async function init() {
+    validateConfiguration();
+    for (const person of personConfig) {
+        runtime.set(person.name, { presence: 'UNKNOWN', gps: 'UNKNOWN', gpsTime: 0, received: 0, awaySince: null });
+        await createStates(path(person), personStates);
+        // Empfangszeit der letzten akzeptierten Nachricht als konservative Wiederholungsgrenze nach Neustart.
+        const previous = timestamp(read(path(person) + 'lastSeen'));
+        if (previous > 0 && previous <= Date.now()) {
+            runtime.get(person.name).gpsTime = previous;
+            runtime.get(person.name).received = previous;
+        }
+        for (const id of [person.availableID, person.lastSeenID, person.healthID]) {
+            if (!id) continue;
+            if (!existsState(id)) log('PresenceCheck: Datenpunkt fehlt: ' + id, 'warn');
+            else on({ id: id, change: 'any' }, evaluateAll);
+        }
+    }
+    await createStates(root + 'status.', houseStates);
+    on({ id: sensors.telegram, ack: true, change: 'any' }, receive);
+    // Keine alte Telegram-Meldung beim Start übernehmen.
+    ready = true;
+    evaluateAll();
+    setInterval(evaluateAll, checkIntervalSec * 1000);
+    if (ALLOW_LEGACY_PLAINTEXT) log('GeoCheck: Klartext-Testempfang aktiv.', 'warn');
+    log('GeoCheck: Gemeinsamer Code, keine atomare Absenderprüfung; nicht allein für Alarm-/Sicherheitssteuerung verwenden.', 'warn');
+    log('GeoCheck Script V1.2.1 gestartet, Testmodus: ' + TEST_MODE);
+}
+init().catch(error => { ready = false; log('PresenceCheck Startfehler: ' + error, 'error'); });

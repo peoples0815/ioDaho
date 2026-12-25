@@ -1,150 +1,223 @@
-# GeoCheck – Anwesenheitserkennung für ioBroker
+# GeoCheck
 
-**Android-App V1.5.0 · ioBroker-Script V1.2.1 · Testversion**
+**Anwesenheitserkennung für dein Smart Home mit ioBroker**
 
-GeoCheck (vormals PresenceCheck) ermittelt am Android-Smartphone, ob ein Bewohner zu Hause, in der Nähe, auf dem Heimweg, abwesend oder unbekannt ist. GPS und die aktive Verbindung mit einem selbst gewählten Heim-WLAN bilden die primären Quellen. Die App sendet authentifiziert verschlüsselte Statusmeldungen über den persönlichen Telegram-Direktchat mit einem Bot an ioBroker. UniFi ist nur noch eine optionale positive Rückfallebene.
+GeoCheck erkennt mit deinem Android-Smartphone, ob du zu Hause, in der Nähe, auf dem Heimweg oder abwesend bist. Die App wertet Standort und Heim-WLAN aus und übermittelt den ermittelten Status verschlüsselt über Telegram an ioBroker.
 
-Kein MQTT-Broker, keine Portfreigaben, kein Telegram-Kanal und kein eigener GeoCheck-Adapter notwendig.
+Kostenlos, werbefrei und ohne Abonnement. Weder ein eigener MQTT-Broker noch eine Portfreigabe für ioBroker ist erforderlich.
 
-> Testversion: Die Nachrichtenverschlüsselung wurde unabhängig vom Android-Gerät mit Node.js und einem Python-Referenzvektor geprüft. Android-APK-Build und Praxistest der WLAN-Erkennung stehen noch aus. Die Anwesenheitsdaten sind keine alleinige Freigabe für Alarmanlagen oder Türschlösser.
+| | |
+| --- | --- |
+| Android-App | V1.5.1 |
+| Kompatibles ioBroker-Script | V1.2.1 |
+| Betriebssystem | Android 8 oder neuer mit Google Play Services |
+| Übertragung | Telegram-Direktchat mit einem Bot |
+| Entwickler | peoples0815 |
 
-## Versionskompatibilität
+> [!WARNING]
+> GeoCheck ist für Komfortautomationen gedacht. Verwende die Anwendung **nicht für sicherheitsrelevante Steuerungen**, Alarmanlagen oder Zutrittskontrollen. GPS, WLAN, Telegram und ioBroker können ausfallen oder verzögerte bzw. unklare Informationen liefern. Eine unbekannte Position ist keine bestätigte Abwesenheit.
 
-| Android-App | ioBroker-Script | Protokoll | Teststand |
-| --- | --- | --- | --- |
-| V1.5.0 | V1.2.1 | GEOCHECK1 (unverändert; einheitliches GeoCheck-Design und QR-Auswahl) | Kotlin-/QR- und Script-Prüfungen; APK-/Gerätetest offen |
-| V1.4.9 | V1.2.1 | GEOCHECK1 (unverändert; Vollbild-Intro, sieben Einrichtungsseiten, neue Übersicht) | Lokale Kotlin-/QR-Prüfung und Script-Tests; APK-/Gerätetest offen |
-| V1.4.8 | V1.2.1 | GEOCHECK1 (unverändert; verbindliche Bestätigung des Intro-Hinweises) | Lokale Kotlin-/QR-Prüfung und Script-Tests; APK-/Gerätetest offen |
-| V1.4.7 | V1.2.1 | GEOCHECK1 (unverändert; Intro, QR-Einrichtung, App-Sicherheit) | Lokale Kotlin- und Script-Prüfungen; APK-/Gerätetest offen |
-| V1.4.6 | V1.2.1 | GEOCHECK1 (unverändert; Bedienung und App-Sperre) | Kotlin-Quellcode, QR-Unit-Tests und Script-Tests bestanden; APK-/Gerätetest offen |
-| V1.4.5 | V1.2.1 | GEOCHECK1 (unverändert; QR-Scanner-Buildfix) | Android-Build/Praxistest offen |
-| V1.4.4 | V1.2.1 | GEOCHECK1 (unverändert; neutrale Smart-Home-Animation) | Android-Build/Praxistest offen |
-| V1.4.3 | V1.2.1 | GEOCHECK1 (unverändert; QR-Einrichtung) | Script-Tests bestanden; Android-Build/QR-Praxistest offen |
-| V1.4.2 | V1.2.1 | GEOCHECK1 (verschlüsselt, Rückantwort, Pflicht-Direktchat-ID) | Script-Tests; Android-/Telegram-Praxistest offen |
-| V1.4.1 | V1.2.0 oder V1.2.1 | GEOCHECK1 (verschlüsselt, inklusive Rückantwort) | Script-Tests bestanden; Android-Benachrichtigungs-/Praxistest offen |
-| V1.4.0 | V1.2.0 oder V1.2.1 | GEOCHECK1 (verschlüsselt, inklusive Rückantwort) | Script- und simulierte Rückantwort-Tests bestanden; Android-/Telegram-Praxistest offen |
-| V1.3.1 | V1.1.0, V1.2.0 oder V1.2.1 | GEOCHECK1 (verschlüsselt) | Script-Tests bestanden; APK-/Praxistest offen |
-| V1.3.0 | V1.1.0, V1.2.0 oder V1.2.1 | GEOCHECK1 (verschlüsselt) | Script-Tests bestanden; APK-/Praxistest offen |
-| V1.0.0–V1.2.0 | V1.0.0 | PRESENCECHECK (Klartext) | Ältere Entwicklungsstände |
+## Inhaltsverzeichnis
 
-Ab App V1.4.2 (einschließlich V1.5.0) wird für die Einrichtungsprüfung Script V1.2.1 (oder ein neuerer protokollkompatibler Stand) benötigt. Für V1.4.0/V1.4.1 ist mindestens V1.2.0 erforderlich. Ältere verschlüsselte Meldungen bleiben mit V1.2.1 kompatibel, sobald alle Telegram-Direktchat-IDs korrekt konfiguriert sind. Beim Update von einer älteren Script-Version das bisherige Script ersetzen (nicht parallel betreiben), den privaten Code und die individuellen Personen-/WLAN-Einstellungen übernehmen und den einmaligen Verbindungstest erneut durchführen. Beim reinen App-Update von V1.4.2 auf V1.4.3 bis V1.5.0 bleibt Script V1.2.1 und eine bestehende erfolgreiche Einrichtung unverändert. APK, ioBroker und README aufeinander abstimmen.
+- [1. So funktioniert GeoCheck](#1-so-funktioniert-geocheck)
+- [2. Download und Voraussetzungen](#2-download-und-voraussetzungen)
+- [3. Telegram einrichten](#3-telegram-einrichten)
+- [4. ioBroker einrichten](#4-iobroker-einrichten)
+- [5. GeoCheck auf dem Smartphone einrichten](#5-geocheck-auf-dem-smartphone-einrichten)
+- [6. GeoCheck im Alltag verwenden](#6-geocheck-im-alltag-verwenden)
+- [7. Datenpunkte für Automationen](#7-datenpunkte-für-automationen)
+- [8. Weitere Bewohner hinzufügen](#8-weitere-bewohner-hinzufügen)
+- [9. Datenschutz und App-Sicherheit](#9-datenschutz-und-app-sicherheit)
+- [10. Hilfe bei Problemen](#10-hilfe-bei-problemen)
+- [11. Versionsübersicht](#11-versionsübersicht)
 
-## 1. Funktionsweise
+## 1. So funktioniert GeoCheck
+
+![GeoCheck: Einrichtungswahl, Kontodaten, Hauptbildschirm und Projektinformationen](docs/screenshots/geocheck-einrichtung-uebersicht.png)
+
+*Designvorschau der App im Handyformat. Die tatsächliche Darstellung kann je nach Android-Gerät und App-Version abweichen; dies sind keine auf einem Gerät aufgenommenen Screenshots.*
 
 ```mermaid
-flowchart TD
-    A[GPS und Heim-WLAN] --> B[GeoCheck berechnet Status lokal]
-    B --> C[AES-256-GCM mit privatem Code]
-    C --> D[Telegram-Direktchat mit Bot]
-    D --> E[ioBroker Telegram-Adapter]
-    E --> F[JavaScript entschlüsselt und prüft]
-    G[UniFi optional bei unbekanntem App-Status] --> F
-    F --> H[Anwesenheitsdatenpunkte]
+flowchart LR
+    A["Smartphone: GPS + Heim-WLAN"] --> B["GeoCheck: Status ermitteln"]
+    B --> C["Telegram: verschlüsselte Nachricht"]
+    C --> D["ioBroker: Telegram-Adapter"]
+    D --> E["GeoCheck-Script: Status auswerten"]
+    E --> F["Datenpunkte für Komfortautomationen"]
 ```
 
-| GPS | Heim-WLAN | App-Status |
-| --- | --- | --- |
-| HOME | Verbunden | HOME (BOTH) |
-| HOME | Nicht verbunden/unbekannt | HOME (GPS) |
-| UNKNOWN/NEARBY/RETURNING | Verbunden | HOME (WIFI) |
-| AWAY | Verbunden | UNKNOWN, erneute Standortprüfung |
-| NEARBY | Nicht verbunden | NEARBY |
-| RETURNING | Nicht verbunden | RETURNING |
-| AWAY | Nicht verbunden | AWAY |
-| UNKNOWN | Nicht verbunden | UNKNOWN |
+GeoCheck unterscheidet fünf Status:
 
-Die tatsächliche WLAN-Verbindung zählt, nicht ein bloß sichtbares oder gespeichertes Netzwerk. Kein IP- oder MAC-Abgleich des Smartphones. Ein identischer SSID-Name kann jedoch auch in einem fremden WLAN vorkommen; WLAN allein ist kein kryptografischer Ortsnachweis. Ein Verbindungsverlust allein führt nie zu AWAY. Beim Wechsel der Erkennungsquelle kann vorübergehend UNKNOWN auftreten, wenn eine neue GPS-Messung benötigt wird.
+| Status | Bedeutung |
+| --- | --- |
+| 🟢 Zu Hause (HOME) | Das Smartphone befindet sich am Heimatort oder ist mit einem Heim-WLAN verbunden, sofern kein eindeutiger GPS-Widerspruch vorliegt. |
+| 🔵 In der Nähe (NEARBY) | Das Smartphone befindet sich innerhalb des eingestellten Nahradius. |
+| 🔵 Auf dem Heimweg (RETURNING) | Aus der Entfernung und Annäherung zum Heimatort wird ein möglicher Heimweg erkannt. |
+| 🔴 Abwesend (AWAY) | Die Position ergibt einen eindeutigen Abwesenheitsstatus. |
+| 🟠 Unbekannt (UNKNOWN) | Es liegen keine ausreichend zuverlässigen bzw. widerspruchsfreien Informationen vor. |
 
-Die App sendet beim Status- oder Quellenwechsel und bei verfügbaren neuen Messzeitpunkten ungefähr alle 5 Minuten. GPS-Abfragen: HOME 120 s, NEARBY 30 s, RETURNING 15 s, AWAY 60 s, UNKNOWN 15 s. Bei fehlendem oder älterem GPS außerhalb des Heim-WLANs zusätzliche Einzelabfrage höchstens einmal pro Minute. Android kann Termine verzögern. Der Heimweg wird aus Annäherung geschätzt, nicht aus einer Navigation.
+Die Standortauswertung findet auf dem Smartphone statt. GeoCheck übermittelt **keine laufenden GPS-Koordinaten** an Telegram oder ioBroker. Nachrichten enthalten insbesondere die Personenkennung, den ermittelten Status, einen Messzeitpunkt und die Erkennungsquelle.
 
-## 2. Voraussetzungen
+Ein bloßer Verlust der WLAN-Verbindung setzt den Nutzer nicht auf abwesend. Ist optional eine UniFi-Anwesenheitserkennung vorhanden, kann das ioBroker-Script diese bei unbekanntem App-Status als positive Rückfallebene verwenden.
 
-- Android 8 (API 26) oder neuer mit Google Play Services.
-- Aktives persönliches Telegram-Konto pro Bewohner, Internetverbindung, genauer Standort und (bei Android 13+) Benachrichtigungsfreigabe.
-- Telegram-Bot (ein gemeinsamer Bot für alle Bewohner).
-- Telegram API-ID und API-Hash für die persönliche App-Anmeldung.
-- ioBroker mit Telegram-Adapter und JavaScript-Adapter, Node.js mit dem eingebauten Modul `crypto`.
-- Script `iobroker/PresenceCheck-V1.2.1.txt` aus diesem Archiv.
-- Optional vorhandene UniFi-Anwesenheitsdatenpunkte.
-- Ein privat festgelegter achtstelliger Verschlüsselungscode.
+## 2. Download und Voraussetzungen
+
+### Benötigte Komponenten
+
+- Android-Smartphone mit Google Play Services und Internetzugang.
+- Persönliches Telegram-Konto pro Bewohner.
+- Ein gemeinsamer Telegram-Bot für den Haushalt.
+- ioBroker mit **Telegram-Adapter** und **JavaScript-Adapter**.
+- Die Android-App und das kompatible ioBroker-Script.
+- Ein eigener achtstelliger Verschlüsselungscode für den Haushalt.
+
+### Dateien herunterladen
+
+| Datei | Verwendung |
+| --- | --- |
+| `GeoCheck.apk` | Android-App aus dem Bereich **Releases** dieses GitHub-Projekts herunterladen, sobald dort eine APK veröffentlicht ist. |
+| [PresenceCheck-V1.2.1.txt](iobroker/PresenceCheck-V1.2.1.txt) | JavaScript für ioBroker herunterladen bzw. öffnen und vollständig kopieren. |
+
+Wähle die APK aus der gewünschten veröffentlichten Version unter **Releases → Assets**. Ein ZIP mit Quellcode ist nicht die installierbare App. Solange keine APK unter Releases angeboten wird, steht noch keine fertige Version zum regulären Download bereit.
+
+Öffne die APK auf dem Smartphone. Android kann die Freigabe zur Installation aus dieser Quelle verlangen. Erlaube die Installation nur für die vertrauenswürdige Datei und entziehe die Sonderfreigabe nach Bedarf wieder. Android Studio oder ein eigener Build sind nicht erforderlich.
 
 ## 3. Telegram einrichten
 
-### Bot für ioBroker
+Diese Schritte sind nur einmal für den Haushalt erforderlich, sofern noch kein GeoCheck-Bot vorhanden ist. Jeder Bewohner benötigt zusätzlich sein persönliches Telegram-Konto.
 
-1. In der normalen Telegram-App [@BotFather](https://t.me/BotFather) öffnen.
-2. `/newbot` eingeben, einen sichtbaren Namen wie GeoCheck und einen freien Bot-Benutzernamen mit Endung `bot` vergeben.
-3. Den ausgegebenen Bot-Token sicher aufbewahren. Einen bestehenden separaten GeoCheck-Bot kann man weiterverwenden.
-4. Den neuen Bot im Direktchat öffnen und **Starten** wählen. Keine Gruppe und keinen Kanal erstellen.
+### 3.1 Telegram-Bot erstellen
 
-### API-ID und API-Hash für GeoCheck
+1. Öffne Telegram und suche den offiziellen [@BotFather](https://t.me/BotFather).
+2. Sende den Befehl `/newbot`.
+3. Vergib einen Anzeigenamen, beispielsweise **GeoCheck**.
+4. Vergib einen freien Benutzernamen mit der Endung `bot`, beispielsweise `@MeinGeoCheckBot`.
+5. Sichere den ausgegebenen **Bot-Token**. Er wird später in ioBroker eingetragen.
+6. Öffne den neuen Bot aus der BotFather-Nachricht und tippe auf **Starten**.
 
-1. [my.telegram.org](https://my.telegram.org) öffnen (in GeoCheck bei der Ersteinrichtung verlinkt).
-2. Persönliche Telegram-Telefonnummer im internationalen Format eingeben, Anmeldung mit dem Telegram-Code bestätigen.
-3. **API development tools** öffnen, ggf. Anwendung erstellen (App title: GeoCheck, Short name: GeoCheckApp, Platform: Android).
-4. Numerische API-ID und API-Hash kopieren; später in GeoCheck eintragen.
+**Kein Telegram-Kanal und keine Telegram-Gruppe erstellen.** Die App kommuniziert über den Direktchat jedes Bewohners mit demselben Bot.
 
-Bot-Token, API-Hash und den neuen Nachrichtencode niemals verwechseln. Der API-Hash wird ausschließlich für die Telegram-Anmeldung verwendet und ist nicht Bestandteil der übertragenen Präsenzmeldung. Bei öffentlich gewordenem Bot-Token über BotFather widerrufen/erneuern.
+### 3.2 Telegram API-ID und API-Hash beziehen
 
-Offizielle Dokumentation: [Telegram API-ID](https://core.telegram.org/api/obtaining_api_id), [Telegram Bots](https://core.telegram.org/bots/features#botfather).
+Diese Angaben benötigt die Android-App bei der erstmaligen manuellen Einrichtung. Bei einem QR-Import werden bereits konfigurierte API-Daten übernommen; dann kann dieser Schritt auf dem zusätzlichen Gerät entfallen.
+
+1. Öffne [my.telegram.org](https://my.telegram.org/) im Browser. GeoCheck bietet im manuellen Einrichtungsassistenten ebenfalls einen Link dorthin.
+2. Melde dich mit deiner Telegram-Telefonnummer im internationalen Format an, beispielsweise mit `+49` für Deutschland.
+3. Bestätige die Anmeldung mit dem Telegram-Code.
+4. Öffne **API development tools**.
+5. Lege bei Bedarf eine Anwendung an, beispielsweise mit folgenden Angaben:
+   - **App title:** GeoCheck
+   - **Short name:** GeoCheckApp
+   - **Platform:** Android
+6. Notiere **api_id** und **api_hash** für die spätere App-Einrichtung.
+
+| Angabe | Wo wird sie benötigt? |
+| --- | --- |
+| Bot-Token | ioBroker Telegram-Adapter |
+| Botname (`@…bot`) | GeoCheck-App |
+| API-ID und API-Hash | Persönliche Telegram-Anmeldung in der GeoCheck-App |
+| Telegram-Anmeldecode / ggf. 2FA-Passwort | Persönliche Telegram-Anmeldung |
+| Adapter-Passwort | Freigabe eines Bewohners beim ioBroker-Bot |
+| Achtstelliger Nachrichtencode | GeoCheck-App und ioBroker-Script |
+
+> [!IMPORTANT]
+> Die Zugangsdaten sind vertraulich. Veröffentliche niemals Bot-Token, API-Hash, Anmeldecodes oder den Nachrichtencode in GitHub, in Screenshots oder in Supportanfragen. Bei einem versehentlich veröffentlichten Bot-Token solltest du ihn über BotFather widerrufen und erneuern.
+
+Weitere Informationen: [Telegram API-ID](https://core.telegram.org/api/obtaining_api_id) · [Telegram-Bots](https://core.telegram.org/bots/features#botfather).
 
 ## 4. ioBroker einrichten
 
-1. Im Admin unter **Adapter** Telegram und JavaScript installieren, sofern noch nicht vorhanden.
-2. Im Bereich **Instanzen** eine separate Telegram-Instanz für GeoCheck einrichten, Bot-Token eintragen, speichern und starten. In der Polling-Konfiguration benötigt ioBroker keine eingehenden Verbindungen aus dem Internet.
-3. Jeder Bewohner öffnet seinen Direktchat mit dem Bot, startet ihn und sendet im normalen Telegram-Direktchat den Befehl `/password <Adapter-Passwort>` zur Freigabe. Die Schritte im nächsten Abschnitt beachten.
-4. Eine normale Nachricht `test` an den Bot senden. Im Admin unter **Objekte** die Datenpunkte `telegram.1.communicate.request` und `telegram.1.communicate.requestChatId` kontrollieren (Instanznummer ggf. ersetzen).
-5. Den vom Adapter vorangestellten Absendernamen exakt notieren, beispielsweise `[Max Mustermann]test`. Die positive numerische Direktchat-ID aus `requestChatId` für jeden Bewohner ermitteln; diese ist Pflicht.
-6. Das vollständige Script `iobroker/PresenceCheck-V1.2.1.txt` unter **Skripte** als JavaScript einfügen. Bestehende individuelle Konfigurationen (Code, Instanz, Personen und optionale UniFi-Aliase) vorher sichern und übernehmen. Nicht beide Scriptversionen gleichzeitig laufen lassen.
+### 4.1 Telegram-Adapter konfigurieren
 
-### Telegram-Adapter absichern und Bewohner freigeben
+1. Installiere im ioBroker-Admin unter **Adapter** den Adapter **Telegram**, sofern er noch nicht vorhanden ist.
+2. Lege unter **Instanzen** eine eigene Telegram-Instanz für GeoCheck an. Eine vorhandene separate GeoCheck-Instanz kann weiterverwendet werden.
+3. Füge den Bot-Token aus BotFather in die Instanzkonfiguration ein.
+4. Vergib ein starkes, eigenes **Adapter-Passwort**.
+5. Verwende eine Polling-Verbindung, sodass keine eingehenden Internetverbindungen zu ioBroker erforderlich sind.
+6. Verwende für die ausschließlich von GeoCheck genutzte Instanz folgende Sicherheitseinstellungen:
 
-In der ausschließlich für GeoCheck verwendeten Telegram-Instanz:
-
-| Einstellung | Empfohlener Wert |
+| Einstellung | Empfehlung |
 | --- | --- |
-| Passwort / Passwort (wiederholen) | Eigenes starkes Adapter-Passwort |
-| Speichere Nutzer-IDs zur Vermeidung einer erneuten Passwortabfrage | Aktiv |
-| Neue Benutzer nicht akzeptieren | Während der Registrierung kurz aus, danach aktiv |
-| Benutzername anstatt Vorname von Benutzern speichern | Aus, falls bisher der Vorname als `telegramName` verwendet wird |
+| Speichere Nutzer-IDs zur Vermeidung erneuter Passwortabfrage | Aktiv |
+| Neue Benutzer nicht akzeptieren | Während der Registrierung kurz deaktiviert, danach aktiv |
+| Benutzername statt Vorname speichern | Aus, sofern der im Script verwendete Absendername der normale Vorname ist |
 | Speichern der Mediendateien | Aus |
 | Erlaube Zustandssteuerung | Aus |
-| Proxy verwenden | Aus, sofern nicht erforderlich |
 
-1. Einstellungen speichern. In Telegram den **GeoCheck-Bot** öffnen (nicht BotFather), `/start` und danach `/password <Adapter-Passwort>` senden. Das Passwort ist das im ioBroker-Adapter, nicht das Telegram-Kontopasswort oder der GeoCheck-Verschlüsselungscode.
-2. Jeder Bewohner sendet danach `test`. Sofort unter **Objekte** die Werte `telegram.X.communicate.request` (Absender in eckigen Klammern) und `telegram.X.communicate.requestChatId` (positive Direktchat-ID) ablesen und in sein Objekt im Script eintragen.
-3. Sobald alle vorgesehenen Benutzer freigegeben sind, **Neue Benutzer nicht akzeptieren** aktivieren und speichern. Neue Bewohner später nur vorübergehend zulassen, registrieren und erneut sperren.
-4. Zum Neu-Anmelden eines bereits bekannten Bewohners zuerst eine Testnachricht senden; falls der Adapter eine Passwortfreigabe verlangt, wie oben authentifizieren. Die im Script hinterlegte tatsächliche ID und der Absender müssen übereinstimmen. Bereits gespeicherte fremde Nutzer sind durch die Sperre neuer Anmeldungen nicht automatisch entfernt; gegebenenfalls in der Nutzerverwaltung der Instanz vorhandene Berechtigungen überprüfen.
+7. Speichere die Einstellungen und starte die Instanz. Sie sollte verbunden sein.
 
-Telegram selbst lässt das Anschreiben eines Bots durch andere Nutzer grundsätzlich zu. Der Adapter und das Script begrenzen die Verarbeitung, nicht die Erreichbarkeit des Bots in Telegram. Das Script beantwortet keine unberechtigten GeoCheck-Nachrichten. Der Adapter kann unabhängig davon eigene Systemantworten ausgeben. Die zusätzliche Nutzerfreigabe ist wichtig, weil der Adapter Nachricht und Chat-ID in getrennten Datenpunkten veröffentlicht.
+Der Bot-Token gehört ausschließlich in die Adapterkonfiguration. Die App benötigt ihn nicht.
 
-Offizielle [Dokumentation des Telegram-Adapters](https://github.com/iobroker-community-adapters/ioBroker.telegram/blob/master/docs/en/README.md#advanced-security).
+### 4.2 Bewohner für den Bot freigeben
 
-### Code festlegen
+Führe diese Schritte für jeden Bewohner einzeln aus:
 
-Im Script steht absichtlich kein voreingestellter Schlüssel:
+1. Öffne mit dem persönlichen Telegram-Konto den GeoCheck-Bot und tippe auf **Starten** bzw. sende `/start`.
+2. Sende `/password <Adapter-Passwort>`, wobei der Platzhalter das im Telegram-Adapter gesetzte Passwort bezeichnet.
+3. Sende anschließend eine normale Nachricht wie `test`.
+4. Öffne in ioBroker den Reiter **Objekte** und suche nach diesen beiden Datenpunkten. Ersetze die Instanznummer durch deine tatsächliche Telegram-Instanz:
+   - `telegram.1.communicate.request`
+   - `telegram.1.communicate.requestChatId`
+5. Notiere den Namen in eckigen Klammern am Beginn der empfangenen Nachricht, z. B. bei `[Max Mustermann]test` den Namen `Max Mustermann`.
+6. Notiere die **positive numerische Direktchat-ID** aus `requestChatId`. Verwende keine negative Gruppen- oder Kanal-ID.
+7. Wenn alle Bewohner registriert sind, aktiviere im Adapter **Neue Benutzer nicht akzeptieren**.
+
+Falls fremde Nutzer bereits gespeichert wurden, überprüfe und entferne deren Freigaben. Der Bot kann in Telegram grundsätzlich weiterhin von anderen Personen angeschrieben werden; die zulässige Verarbeitung wird durch die Adapter-Konfiguration und das Script begrenzt.
+
+> [!NOTE]
+> Die beiden Datenpunkte enthalten Nachricht und Chat-ID getrennt. Lies sie unmittelbar nach der Testnachricht des jeweiligen Bewohners aus, ohne gleichzeitig Nachrichten anderer Bewohner zu senden.
+
+Detaillierte Informationen zum Adapter: [ioBroker.telegram](https://github.com/iobroker-community-adapters/ioBroker.telegram).
+
+### 4.3 GeoCheck-Script installieren
+
+1. Installiere den **JavaScript-Adapter**, falls noch nicht vorhanden.
+2. Öffne im ioBroker-Admin den Bereich **Skripte**.
+3. Erstelle ein neues JavaScript-Script mit dem Namen `GeoCheck`. Verwende kein Blockly-Script.
+4. Öffne [PresenceCheck-V1.2.1.txt](iobroker/PresenceCheck-V1.2.1.txt) und kopiere den vollständigen Inhalt in das neue Script.
+5. Passe die folgenden Einstellungen **im lokalen ioBroker-Script** an. Lasse den übrigen Code unverändert.
+
+#### A. Verschlüsselungscode festlegen
+
+Suche die Zeile:
 
 ```javascript
-const MESSAGE_CODE = ''; // Hier den eigenen privaten Code eintragen.
+const MESSAGE_CODE = '';
+```
+
+Trage deinen eigenen zufälligen Code zwischen den Anführungszeichen ein. Er muss aus **genau acht druckbaren ASCII-Zeichen** ohne Leerzeichen bestehen, darunter mindestens ein Buchstabe, eine Zahl und ein Sonderzeichen. Groß- und Kleinschreibung beachten. Bei Anführungszeichen und Backslashes ist die JavaScript-Schreibweise zu beachten; am einfachsten nutzt du unkomplizierte Sonderzeichen wie `!`, `#` oder `-`.
+
+Dieser Code muss später auf allen Smartphones des Haushalts identisch eingetragen werden. Veröffentliche ihn niemals online.
+
+Für den regulären Betrieb:
+
+```javascript
+const TEST_MODE = false;
+const logLevel = 1;
 const ALLOW_LEGACY_PLAINTEXT = false;
 ```
 
-Genau acht druckbare ASCII-Zeichen ohne Leerzeichen: mindestens ein Buchstabe, eine Zahl und ein Sonderzeichen. Groß-/Kleinschreibung beachten. Einen zufälligen Code verwenden, niemals den API-Hash oder Bot-Token. Bei Anführungszeichen bzw. Backslash muss im JavaScript-String korrekt escaped werden. Der echte Code gehört nur ins lokale ioBroker-Script und auf die Smartphones, **nicht** ins GitHub-Repository, in Screenshots oder an Telegram.
-
-Ohne gültigen Code startet das Script im normalen verschlüsselten Modus nicht. `ALLOW_LEGACY_PLAINTEXT` bleibt auf `false`; `true` ist nur eine ausdrückliche vorübergehende Altversions-Testoption. Die neue App selbst sendet nie Klartext. Der bisherige Schalter `ALLOW_MANUAL_MESSAGES` existiert nicht mehr.
-
-### Instanz und Personen
+#### B. Telegram-Instanz eintragen
 
 ```javascript
 const sensors = {
     telegram: 'telegram.1.communicate.request',
     telegramChat: 'telegram.1.communicate.requestChatId'
 };
+```
+
+Ersetze in beiden Zeilen die `1` durch die Instanznummer deines GeoCheck-Telegram-Adapters. Beide Datenpunkte müssen zur gleichen Instanz gehören.
+
+#### C. Bewohner eintragen
+
+Das Beispiel zeigt eine Person ohne UniFi-Anbindung:
+
+```javascript
 const personConfig = [
     {
         name:         'MaxMustermann',
         telegramName: 'Max Mustermann',
-        telegramID:   '', // Pflicht: echte positive Direktchat-ID
+        telegramID:   '', // Hier die positive, persönliche Direktchat-ID eintragen
         availableID:  null,
         lastSeenID:   null,
         healthID:     null
@@ -152,389 +225,198 @@ const personConfig = [
 ];
 ```
 
-- `name`: exakt gleiche Kennung wie in GeoCheck (ASCII-Buchstaben, Zahlen, Unterstrich, Bindestrich; keine Leerzeichen).
-- `telegramName`: exakt der Absender in eckigen Klammern des Adapter-Datenpunkts; nicht zwingend der @Benutzername.
-- `telegramID`: tatsächliche positive Direktchat-ID (z. B. als Zahlen-String), für jede Person verpflichtend und eindeutig. Leere, negative, ungültige oder doppelte IDs verhindern den Scriptstart. Keine Kanal-/Gruppen-ID verwenden.
-- `availableID`, `lastSeenID`: optional die vorhandenen UniFi-Aliase übernehmen, z.B. `alias.0.Bewohner.MaxMustermann.AVAILABLE` und `alias.0.Bewohner.MaxMustermann.last_seen`. Im Beispielscript sind solche Beispielpfade bereits enthalten. Ohne UniFi alle drei WLAN-IDs auf `null` setzen.
-- `healthID`: optionaler tatsächlicher Boolean-Gesundheitsindikator der WLAN-Quelle. Kein künstliches dauerhaftes true.
-
-Weitere Bewohner als weitere Objekte ergänzen. Gemeinsamer Bot, gemeinsamer Code; pro Person eigener Telegram-Account, eigene Kennung, echter Absendername und eindeutige Direktchat-ID. Der Code ist kein individueller Identitätsnachweis.
-
-### Laufzeiteinstellungen
-
-| Einstellung | Standard | Bedeutung |
-| --- | --- | --- |
-| TEST_MODE | false | Ergebnisdatenpunkte schreiben; true nur auswerten/protokollieren. |
-| logLevel | 1 | 0 Warnungen, 1 Statuswechsel, 2 zusätzlich akzeptierte App-Nachrichten. |
-| gpsTimeoutMin | 45 | Gültigkeit der App-Meldung (Minuten). |
-| wifiTimeoutMin | 5 | Aktualität der UniFi-WLAN-Quelle. |
-| awayDelaySec | 120 | Verzögerung bis bestätigtem AWAY. |
-| checkIntervalSec | 15 | Regelmäßige Auswertung in Sekunden. |
-
-Script speichern und aktivieren. Erwartetes Startlog: `GeoCheck Script V1.2.1 gestartet, Testmodus: false`. Eine Warnung zur fehlenden atomaren Absenderprüfung bleibt beabsichtigt.
-
-## 5. APK über GitHub erstellen
-
-1. `GeoCheck-Android-V1.5.0.zip` unverändert in das Hauptverzeichnis des bestehenden GitHub-Repositorys hochladen.
-2. Die im ZIP enthaltene `.github/workflows/build-apk.yml` ins Repository übernehmen und die ältere Workflow-Datei ersetzen.
-3. Änderungen committen. Unter **Actions → GeoCheck APK** den aktuellen Build abwarten.
-4. Bei Erfolg Artifact `GeoCheck-APK-V1.5.0` herunterladen, entpacken und `GeoCheck.apk` installieren.
-5. Sichtbare App-Version `V1.5.0` prüfen.
-
-Archiv, Workflow, Artifact und APK-Dateiname heißen ab V1.4.6 GeoCheck. Android-Paketname `de.presencecheck`, Datenpunkthauptpfad und Nachrichtenformat bleiben kompatibel. Das bestehende GitHub-Repository muss nicht umbenannt werden; eine optionale Umbenennung in GeoCheck kann der Eigentümer selbst vornehmen. GitHub erzeugt Debug-APKs; Builds können unterschiedliche Signaturen haben. Bei verweigertem Update nicht vorschnell deinstallieren, da lokale Konfiguration, Code und Telegram-Sitzung verloren gehen können.
-
-## 6. GeoCheck einrichten
-
-### App-Sperre und App-Sicherheit (V1.5.0)
-
-Bei einer neuen Installation erfolgt während des gesamten ersten Einrichtungsassistenten keine Geräteauthentifizierung. Erst nach erfolgreichem Abschluss wird die App-Sperre aktiviert. Bestehende verifizierte Installationen behalten den Schutz. Unter ⋮ → **App-Sicherheit** ist die App-Sperre nach einer separaten Authentifizierung einstellbar. Standard: zwei Minuten Karenzzeit bei einem App-Wechsel (Sofort, 30 Sekunden, 1, 2, 5 oder 10 Minuten einstellbar), zusätzlich sofortige Sperre beim Ausschalten des Displays. Ein Prozessneustart erfordert bei aktivierter App-Sperre erneut die Authentifizierung. Die beiden Schalter „App beim Öffnen schützen“ und „Konfiguration teilen schützen“ sind standardmäßig aktiviert und getrennt einstellbar. Änderungen an den Sicherheitseinstellungen erfordern immer eine separate Geräteauthentifizierung. Der QR-Schutz erfordert bei aktivierter Option vor jeder Anzeige eine separate Geräteauthentifizierung, unabhängig von der App-Sperre. Den QR-Schutz wegen vertraulicher API- und Heimatdaten möglichst aktiviert lassen.
-
-Auf Android 11 und neuer wird starke Biometrie oder die vorhandene Displaysperre verwendet, auf älteren unterstützten Android-Versionen die Geräte-PIN, das Muster oder Passwort. Bei Abbruch bleibt die geschützte Aktion gesperrt. GeoCheck erfasst keine biometrischen Daten; die App-Sperre ist kein zusätzlicher Verschlüsselungscontainer für lokale Einstellungen. Die Standortüberwachung läuft unabhängig weiter. Unsichere kurze App-Wechsel werden durch die einstellbare Karenzzeit bewusst zugelassen; bei hoher Schutzanforderung Sofort wählen. Bildschirmaufnahmen sind soweit von Android unterstützt gesperrt.
-
-### Willkommensbildschirm und QR-Konfiguration (ab V1.4.3)
-
-Beim ersten Start läuft ein überspringbares, bildschirmfüllendes Vollbild-Intro mit kontrastreichen Text-Overlays (drei Sequenzen à sieben Sekunden) und ruhiger Bewegung, dem Hinweis „Nicht für Alarmanlagen, Zutrittskontrolle oder sicherheitsrelevante Steuerungen verwenden“ und einem Übergang in die kompakte Beispielanimation. Der letzte Bildschirm bleibt stehen, bis der Benutzer **Ich habe verstanden** anklickt und mit **Weiter zur Einrichtung** bestätigt. Der Button ist zuvor gesperrt. Überspringen, App-Wechsel oder deaktivierte Systemanimationen führen weiterhin zur Bestätigung; erst die gespeicherte Zustimmung erlaubt den Übergang. Der Hinweis bleibt im Einrichtungsbildschirm sichtbar. Bei deaktivierten Systemanimationen entfallen die bewegten Intro-Übergänge. Eine rein lokale, animierte Szene mit Haus, Fußgänger, Fahrzeug und symbolischen Datenpaketen veranschaulicht die Anwesenheitserkennung. Die angezeigten Beispielzustände sind keine Live-Meldungen. Die Animation sendet nichts und verwendet kein GPS. Das Haus und die Beispielzustände sind ab V1.4.4 neutral mit „Smart Home“ beschriftet. Das ioBroker-Logo wird nicht mehr ausgeliefert; GeoCheck ist ein unabhängiges Projekt. Bei ausgeschalteten Android-Animationen bleibt die Darstellung statisch.
-
-- **Manuelle Einrichtung:** wie bisher Botname, API-ID und API-Hash selbst eingeben.
-- **Konfiguration importieren:** mit der Kamera einen GeoCheck-Haushalts-QR-Code scannen und die Übernahme bestätigen. Die Kamera-Freigabe erfolgt beim Scannen; manuelle Einrichtung benötigt sie nicht. Nach einem QR-Import sind API-ID, API-Hash und der Link zu my.telegram.org in der Anmeldeoberfläche verborgen. Die übernommenen API-Daten werden intern verwendet. Die ausdrücklich gewählte manuelle API-Eingabe im Menü (nur vor Öffnen der Telegram-Sitzung) entfernt die übernommenen API-Daten wieder. Ältere QR-Importe aus V1.4.6 hatten noch keine gespeicherte Kennzeichnung.
-- **Konfiguration teilen:** auf einem bereits eingerichteten Gerät im Drei-Punkte-Menü öffnen. Der QR-Code wird lokal erzeugt. Er enthält Botname, API-ID, API-Hash, Heimatkoordinaten, drei Radien und bis zu zwölf Heim-WLAN-Namen. Keine Person, Telefonnummer, Profilbilder, Telegram-Sitzung, Passwörter oder Nachrichtenverschlüsselungscode.
-- Der QR-Code ist nicht verschlüsselt, enthält vertrauliche API-/Standortdaten und ist nur für persönlich anwesende, vertrauenswürdige Bewohner bestimmt. Bei aktiviertem QR-Schutz (Standard) ist vor jeder Anzeige eine weitere Android-Authentifizierung erforderlich. Die Schaltfläche „Vergrößern“ dient zur besseren Lesbarkeit auf dem Display; kein Export in andere Apps. Der Anzeigedialog wird nach 60 Sekunden oder beim Wechsel in den Hintergrund geschlossen und sperrt Screenshots soweit Android dies unterstützt. Nicht öffentlich posten; der QR-Code ist nicht selbst verschlüsselt.
-- Auf dem neuen Gerät wählt jeder Bewohner seinen eigenen Namen und sein Profilbild, meldet sich persönlich bei Telegram an und bestätigt den siebenstufigen Einrichtungsassistenten sowie Bot-Freigabe und ioBroker-Test. Empfangene Haushaltsdaten werden nicht als bereits verifizierte Einrichtung behandelt.
-- Bestehende Nutzer bekommen die Willkommensanimation nicht erneut aufgezwungen. Solange keine Telegram-Sitzung geöffnet ist, kann der QR-Import auch über das Drei-Punkte-Menü der Anmeldung aufgerufen werden.
-
-Telegram bleibt der einzige Übertragungsweg; kein HTTPS-/MQTT-Dienst, keine neuen ioBroker-Datenpunkte. Script V1.2.1 muss nicht ersetzt werden, sofern es bereits aktuell ist.
-
-### Einrichtungsassistent: sieben Seiten (V1.4.9)
-
-1. **Profil erstellen:** Alex, Robin oder ein eigenes Foto auswählen. Die Auswahl führt automatisch zur nächsten Seite.
-2. **Kontodaten:** Name, Botname, Telegram-API-ID, API-Hash, Link zu my.telegram.org und „Mit Telegram verbinden“. Nach QR-Import bleiben die API-Felder und der Link ausgeblendet.
-3. **Telegram - Anmeldung:** Telefonnummer, Code anfordern, Telegram öffnen, Code bestätigen und bei Bedarf Telegram-Passwort/E-Mail. Die App versucht den Telegram-Servicechat zu öffnen; abhängig von Telegram-Version und Anmeldeart wird gegebenenfalls nur Telegram geöffnet. Anmeldecode manuell eingeben oder über Androids normale Einfügefunktion verwenden. Der Öffnen-Button verschwindet nach erfolgreichem Aufruf und erscheint bei einer neuen Codeanforderung wieder. Keine automatische Codeauslese.
-4. **Standort:** Breitengrad, Längengrad oder „Aktuellen Standort übernehmen“. Die Standortfreigabe wird bei dieser Aktion abgefragt. Für die Adresskontrolle können Koordinaten an Androids Geocoding-Anbieter übermittelt werden (Hinweis vor Erfassung). Die ermittelte Adresse wird danach automatisch angezeigt, sofern verfügbar, und nicht per Telegram versendet. Bei manuell eingegebenen Koordinaten wird beim ersten Weiter-Tippen die Adresssuche ausgelöst, danach kann bestätigt werden.
-5. **Entfernungseinstellungen:** Heimradius (mind. 100 m), Nahradius und äußerer Radius (max. 100 km), aufsteigend. Standard 150 / 1.000 / 10.000 m.
-6. **Einrichtung Netzwerke:** WLAN hinzufügen, aktuelle und sichtbare WLANs auswählen, speichern oder ausdrücklich „Nur GPS – kein WLAN“ wählen. Abbrechen fragt vor dem Schließen der App nach.
-7. **Verschlüsselung:** Den achtstelligen Code speichern oder einen bereits gespeicherten Code bestätigen. Abbrechen fragt vor dem Schließen der App nach.
-
-Anschließend folgen bei Bedarf ausdrücklich bestätigte Android-Berechtigungen (z. B. bei manueller Koordinateneingabe) und die Akkuempfehlung sowie die gegliederten Dialoge **Bot-Freigabe** und **ioBroker-Verbindung**. Die primäre Standortfreigabe erfolgt erst nach einer entsprechenden Benutzeraktion. Der Verbindungstest zeigt eine lokale Logo-Animation mit umlaufendem grünen Punkt; nach Erfolg erscheinen ein illustrierter Daumen nach oben und die Zusammenfassung der Prüfungen. Erst dann ist die Einrichtung abgeschlossen.
-
-Bei einem Update bestehender vollständig verifizierter Installationen bleiben vorhandene Daten erhalten; fehlende Bestätigungen werden nachgeholt. Bei abgebrochener Einrichtung werden gespeicherte Schritte erneut verwendet. Auf der Übersicht bleiben Profil, Anwesenheitsstatus und Steuerung sichtbar; Heimatposition und Entfernungseinstellungen sind standardmäßig eingeklappt. Über ⋮ sind Diagnose, Benachrichtigungen, Heimnetzwerksuche, Nachrichtenverschlüsselung, App-Sicherheit und Konfiguration teilen verfügbar. Ein geänderter Code oder eine neue Telegram-Anmeldung erfordert eine neue Bestätigung.
-
-### Einmaliger ioBroker-Verbindungstest
-
-Die App sendet eine verschlüsselte Nachricht im gleichen GEOCHECK1-Umschlag, mit internem Typ `GEOCHECK_CHECK`, Personenkennung, aktuellem Zeitstempel und zufälliger Prüf-ID. Script V1.2.1 prüft zuerst den exakten Absender und die hinterlegte positive Direktchat-ID. Erst danach wird entschlüsselt und die Personenkennung diesem Bewohner zugeordnet. Das Script kontrolliert die Existenz der Ergebnisdatenpunkte und führt grundlegende Auswertungsprüfungen durch. Bei `TEST_MODE = true` wird kein OK gemeldet. Die verschlüsselte Antwort `GEOCHECK_ACK` enthält dieselbe Prüf-ID, die Personenkennung, einen Zeitstempel, Script-Version und Prüfergebnis. Die App akzeptiert nur eine passende Antwort aus dem konfigurierten Bot-Direktchat.
-
-- Der Rückversand nutzt `sendTo('telegram.X', 'send', {chatId, text})`. Die Instanz wird aus der konfigurierten Telegram-Eingabe-ID ermittelt. Es wird niemals an alle Nutzer gesendet. `requestChatId` muss eine korrekte positive Direktchat-ID liefern; `telegramID` muss pro Person gesetzt sein und exakt übereinstimmen.
-- Keine zusätzlichen ioBroker-Datenpunkte und keine Änderungen an den Anwesenheitszuständen durch den Test.
-- Die App wartet maximal 60 Sekunden. Bei fehlender Bestätigung Code, Script-Version, Telegram-Bot-/Benutzerfreigabe, Direktchat-ID, Gerätezeit und `TEST_MODE` prüfen; erneuter Versuch ist möglich.
-- Ein Erfolg bestätigt die bidirektionale Telegram-Übertragung, die Verschlüsselung, die konfigurierte Person, vorhandene Ausgabedatenpunkte und grundlegende Logik. Er beweist weder einen aktuellen GPS-Fix noch die dauerhafte Erreichbarkeit oder eine echte Datenpunktänderung. Die Diagnose zeigt den gespeicherten Einrichtungsnachweis, keine Live-Verbindungsquittierung.
-- Sämtliche Tests sind freiwillig ausgelöst; keine regelmäßige Rückantwort auf normale Anwesenheitsmeldungen.
-
-### Menü ⋮ → Heimnetzwerksuche
-
-Bei gestoppter Überwachung die drei Punkte oben rechts öffnen und **Heimnetzwerksuche** wählen.
-
-- **Aktuelles WLAN übernehmen**: ein aktuell auslesbares verbundenes WLAN hinzufügen.
-- **Verfügbare WLANs anzeigen**: aus der vom Betriebssystem bereitgestellten Scanliste wählen. Die Liste kann unvollständig oder veraltet sein; App erzwingt keine häufigen aktiven Scans.
-- WLAN-Name manuell eingeben und hinzufügen.
-- Mehrere SSIDs möglich; Einträge entfernen und **Speichern** wählen.
-- Leere Liste = GPS-Erkennung ohne App-Heim-WLAN.
-- Keine WLAN-Passwörter erforderlich. Android gestattet normalen Apps nicht die vollständige Liste aller gespeicherten WLANs. Genauer Standort, aktivierte Standortfunktion und Zugriff auf WLAN-Informationen sind für die Namensabfrage notwendig.
-
-### Menü ⋮ → Nachrichtenverschlüsselung
-
-1. Bei gestoppter Überwachung die drei Punkte oben rechts öffnen. Solange auf der Standortseite kein gültiger lokaler Code gespeichert ist, leuchtet das Menü dezent orange und pulsiert (bei deaktivierten Systemanimationen dauerhaft orange).
-2. **Nachrichtenverschlüsselung** auswählen.
-3. Exakt denselben achtstelligen Code aus dem lokalen ioBroker-Script eingeben.
-4. **Speichern** tippen. Danach hört der Menühinweis auf und die drei Punkte erscheinen wieder normal.
-
-Der gespeicherte Code wird nicht im Klartext angezeigt; er ist über Android Keystore geschützt gespeichert. Beim Ändern den neuen Code stattdessen erneut eingeben. Ohne gültig gespeicherten Code sind Start und Testmeldung deaktiviert. Ein lokal gespeicherter Code wird nicht automatisch mit dem Script abgeglichen; die Funktionsprüfung erfolgt über die Testmeldung und ioBroker.
-
-### Menü ⋮ → Benachrichtigungen (ab V1.4.1)
-
-Im Untermenü können die gewünschten lokalen Android-Ereignisbenachrichtigungen einzeln per Checkbox eingestellt und gespeichert werden. Die Auswahl ist auch während der Standortüberwachung änderbar.
-
-| Bereich | Checkbox | Auslöser |
-| --- | --- | --- |
-| Verbindungen | Telegram | Verbunden / getrennt |
-| Verbindungen | Bot | Erreichbar / nicht erreichbar |
-| Verbindungen | GPS | Gültiger GPS-Fix / kein gültiger Fix |
-| Verbindungen | Heim-WLAN | Verbunden / nicht verbunden / Status unbekannt, sofern ein Heimnetz eingerichtet ist |
-| Anwesenheit | HOME | Zu Hause |
-| Anwesenheit | NEARBY | In der Nähe |
-| Anwesenheit | RETURNING | Auf dem Heimweg |
-| Anwesenheit | AWAY | Abwesend |
-| Anwesenheit | UNKNOWN | Unbekannt |
-
-Alle Checkboxen sind standardmäßig deaktiviert. Verbindungsbenachrichtigungen entstehen nur bei Zustandswechseln; beim ersten Ermitteln wird der Ausgangszustand still erfasst. Optionale Meldungen sind während der Ersteinrichtung unterdrückt. Bei Anwesenheit wird auch der erste gültige Status des gestarteten Dienstes nur als Basislinie verwendet; erst spätere Änderungen können eine Meldung auslösen. Keine rückwirkenden Meldungen beim Einschalten einer Checkbox. Identische Statusmeldungen und regelmäßige Übertragungen erzeugen keine weiteren Benachrichtigungen. Das anfängliche UNKNOWN beim Start wird nicht als Statuswechsel gemeldet.
-
-Telegram/Bot werden während des laufenden App-Prozesses beobachtet, GPS/Heim-WLAN/Anwesenheit während der aktiven Standortüberwachung. Die Meldungen entstehen lokal auf dem Smartphone, nicht über Telegram oder ioBroker. Sie beziehen sich auf die App-Zustände, nicht auf den erst später durch ioBroker bestätigten kombinierten Status. Ein bestätigter Einrichtungs-Check ist keine dauerhafte Empfangsquittung.
-
-In Android existieren eigene Kanäle **Verbindungsänderungen** und **Anwesenheitsänderungen**. Die Android-Systemfreigabe und jeweilige Kanaleinstellungen gelten zusätzlich zu den Checkboxen. Über **Android-Systemeinstellungen öffnen** lassen sich die Systemeinstellungen öffnen. Die erforderliche laufende Standortdienst-Benachrichtigung ist unabhängig von den optionalen Ereignismeldungen. Sie wird als generische, standardmäßig lautlose Anzeige ohne laufende Statusinformationen eingerichtet. Die tatsächlichen Android-Kanaleinstellungen bleiben vom Benutzer steuerbar.
-
-### Betrieb
-
-- Den genauen Standort und Benachrichtigungen zulassen. Fehlende Pflichtberechtigungen blockieren den Start.
-- Bei Bedarf Android-Akkuoptimierung für GeoCheck einschränken.
-- Grüne Schaltfläche **Überwachung starten**, rote Schaltfläche **Überwachung stoppen**.
-- Testmeldung, Telegram-Abmeldung und Änderung von Heim-WLAN/Code nur bei gestoppter Überwachung.
-- LEDs: Telegram, Bot, GPS, WLAN. Der WLAN-Status ist eine App-Information; die Namen bleiben lokal.
-- Diagnose unter ⋮: aktuelles WLAN, Heim-WLAN-Status, Erkennungsquelle, Code vorhanden, GPS-Qualität, Grund für UNKNOWN, Messzeitpunkte, gespeicherter ioBroker-Einrichtungsnachweis und Telegram-Sendebestätigung.
-- Sichtbarer Standortdienst; kein automatischer Start nach Geräte-Reboot.
-
-## 7. Nachrichtenverschlüsselung und Test
-
-Interner Klartext (nur vor der Verschlüsselung und nach der Entschlüsselung):
-
-```text
-PRESENCECHECK|MaxMustermann|HOME|1798155894804|WIFI
-```
-
-Quellenkennung: GPS / WIFI / BOTH / NONE. Der über Telegram transportierte Text sieht stattdessen so aus:
-
-```text
-GEOCHECK1|<salt>|<nonce>|<verschlüsselter-text-und-authentifizierungstag>
-```
-
-Alle binären Teile sind Base64url ohne Padding kodiert. Das Präfix ist öffentlich. AES-256-GCM mit zufälligem 16-Byte-Salt, zufälligem 12-Byte-Nonce und 128-Bit-Tag; Schlüsselableitung PBKDF2-HMAC-SHA256 mit 600.000 Iterationen. Der Präfix ist als zusätzliche authentifizierte Information eingebunden. Falsche Schlüssel oder manipulierte Nachrichten werden abgewiesen. Wiederholte bzw. zu alte Messzeitstempel werden verworfen. Nach Script-Neustart dient der bisherige letzte Empfangszeitpunkt als konservative Wiederholungsgrenze; dadurch kann eine verzögerte Meldung verworfen werden.
-
-**Grenze des Schutzes:** Ein achtstelliger Code hat begrenzte Entropie. PBKDF2 erschwert Passwortversuche, verhindert aber kein Offline-Raten. Der Telegram-Absender, der Empfänger, Nachrichtenzeitpunkte und die Länge bleiben für Telegram sichtbar. Alle Bewohner mit demselben Code können prinzipiell gültige Nachrichten erzeugen. Das Script filtert zusätzlich Absender und verpflichtende Direktchat-ID, aber der Adapter stellt diese getrennt bereit. Keine alleinige Sicherheits-/Alarmfreigabe.
-
-### Funktionstest
-
-1. In ioBroker `TEST_MODE = false`, `logLevel = 2` setzen. `ALLOW_LEGACY_PLAINTEXT = false` belassen.
-2. In GeoCheck bei gestoppter Überwachung **Testmeldung UNKNOWN senden** antippen.
-3. Unter `telegram.1.communicate.request` sollte nur der Absender plus GEOCHECK1-Nachricht erscheinen, nicht der Klartext.
-4. Im Log sollte `GeoCheck: MaxMustermann – App UNKNOWN (NONE)` erscheinen; `gps` und `lastSeen` kontrollieren.
-5. Zu Hause Überwachung starten und Heim-WLAN verbinden. App meldet HOME auch ohne gültigen GPS-Fix, sofern kein eindeutiger Widerspruch vorliegt. WLAN deaktivieren: bei gültigem GPS HOME bleibt HOME; bei fehlendem Fix UNKNOWN.
-6. Heimradius verlassen, später Heimweg testen. App-AWAY wird ohne UniFi nach 120 Sekunden als kombiniertes AWAY gesetzt. Fehler oder widersprüchliche Quellen dürfen nicht unmittelbar Abwesenheit auslösen.
-
-Bei regulären Präsenzmeldungen bestätigt Telegram allein die Übermittlung an Telegram, nicht ioBroker-Entschlüsselung/Verarbeitung. Nur der einmalige Einrichtungs-Verbindungstest prüft zusätzlich die Rückantwort von ioBroker. Bei falschem Code erfolgt keine Aktualisierung in ioBroker; das Log meldet eine abgewiesene Nachricht. Diagnosewerte werden nur während des App-Prozesses gehalten.
-
-Häufige Fehler:
-
-| Fehler | Lösung |
+| Feld | Was muss eingetragen werden? |
 | --- | --- |
-| Keine Nachricht in communicate.request | Bot, Adapterinstanz, Nutzerfreigabe und Netzwerk prüfen. |
-| Falscher Code / Integrität ungültig | Code exakt in beiden Menüs/Script setzen, Groß-/Kleinschreibung beachten. |
-| Unbekannter Absender | name, telegramName und Direktchat-ID prüfen. |
-| GPS UNKNOWN | Standortberechtigung, Messgenauigkeit, Uhrzeit und Heimatposition prüfen. |
-| Keine WLAN-Namen | Standortdienst/Freigabe aktivieren; WLAN-Namen ggf. manuell hinzufügen. |
-| Alte Version sichtbar | Aktuelle Workflow-Datei, erfolgreiches Artifact und App-Version kontrollieren. |
+| `name` | Die exakt gleiche, eindeutige Personenkennung wie später in der App. Erlaubt sind Buchstaben A–Z/a–z, Zahlen, Unterstriche und Bindestriche. Keine Leerzeichen. |
+| `telegramName` | Der in Schritt 4.2 tatsächlich ermittelte Name zwischen eckigen Klammern. |
+| `telegramID` | Die persönliche positive Direktchat-ID. Das Feld darf nicht leer bleiben; jede Person braucht eine eigene ID. |
+| `availableID`, `lastSeenID`, `healthID` | Optional vorhandene UniFi-Datenpunkte; ohne UniFi alle drei auf `null` setzen. |
 
-## 8. ioBroker-Datenpunkte
+Für weitere Bewohner ein weiteres Personenobjekt in `personConfig` ergänzen. Gemeinsamer Bot, gemeinsamer Nachrichtencode, aber eigene Personenkennung und Telegram-Direktchat-ID pro Bewohner.
 
-Keine zusätzlichen Datenpunkte gegenüber Script V1.0.0 nötig. Basis `0_userdata.0.PresenceCheck.persons.<Name>.`:
+#### D. Script starten
 
-| ID | Typ | Bedeutung |
+Speichere das Script und aktiviere es. Im ioBroker-Log sollte eine Meldung erscheinen:
+
+```text
+GeoCheck Script V1.2.1 gestartet, Testmodus: false
+```
+
+Die benötigten Ergebnisdatenpunkte legt das Script selbst an. Starte keine zweite Script-Instanz mit denselben Datenpunkten. Wenn bereits ein GeoCheck-Script vorhanden ist, sichere deine individuellen Einstellungen und ersetze bei Bedarf das alte Script statt beide parallel laufen zu lassen.
+
+## 5. GeoCheck auf dem Smartphone einrichten
+
+Starte die installierte GeoCheck-App. Lies den Sicherheitshinweis, setze die Checkbox **Ich habe verstanden** und wähle **Weiter zur Einrichtung**.
+
+### 5.1 Einrichtungsmethode wählen
+
+| Manuelle Einrichtung | Konfiguration importieren (QR-Code) |
+| --- | --- |
+| Für das erste Smartphone im Haushalt | Für zusätzliche Smartphones mit bereits eingerichteter Haushaltskonfiguration |
+| Bot und Telegram-API-Daten selbst eintragen | Haushaltsdaten per QR-Code übernehmen |
+
+Die folgenden Schritte gelten für die manuelle Einrichtung. Beim QR-Import werden die bereits übernommenen Einstellungen zur Kontrolle verwendet und nicht benötigte API-Eingabefelder ausgeblendet.
+
+### 5.2 Einrichtungsassistent – sieben Schritte
+
+| Schritt | Anleitung |
+| --- | --- |
+| **1. Profil erstellen** | Einen der vorhandenen Avatare oder ein eigenes Profilbild auswählen. |
+| **2. Kontodaten** | Die in ioBroker eingetragene Personenkennung, den Botnamen und – bei manueller Einrichtung – API-ID und API-Hash eintragen. **Mit Telegram verbinden** wählen. |
+| **3. Telegram-Anmeldung** | Telefonnummer eingeben und Code anfordern. Den Anmeldecode in Telegram ablesen und in GeoCheck bestätigen. Falls Telegram eine Zwei-Faktor-Bestätigung oder zusätzliche Angaben verlangt, den angezeigten Anweisungen folgen. |
+| **4. Standort** | Heimatkoordinaten manuell eingeben oder **Aktuellen Standort übernehmen** wählen. Bei Nutzung des aktuellen Standortes an der gewünschten Heimatposition aufhalten und den präzisen Standort erlauben. Die ermittelte Adresse dient zur Kontrolle. |
+| **5. Entfernungseinstellungen** | Heimradius, Nahradius und äußeren Radius in Metern einstellen. Beispielwerte: 150 m, 1.000 m und 10.000 m. Die Werte müssen aufsteigend sein. Der Heimradius beträgt mindestens 100 m; der äußere Radius maximal 100.000 m. |
+| **6. Einrichtung Netzwerke** | Aktuelles WLAN übernehmen, ein verfügbares WLAN auswählen oder den exakten WLAN-Namen (SSID) manuell hinzufügen. Mehrere Heimnetze sind möglich. **Speichern** oder bewusst **Nur GPS – kein WLAN** wählen. Ein WLAN-Passwort ist nicht erforderlich. |
+| **7. Verschlüsselung** | Den identischen achtstelligen Nachrichtencode aus dem ioBroker-Script eintragen und speichern. |
+
+Der **Heimweg** wird anhand der Annäherung geschätzt; der äußere Radius allein macht einen Nutzer nicht automatisch zum Heimkehrer.
+
+### 5.3 Berechtigungen bestätigen
+
+Erlaube den präzisen Standort und die von GeoCheck benötigten Android-Benachrichtigungen. Prüfe bei Bedarf in den Android-App-Einstellungen die Akkuoptimierung und erlaube die Hintergrundaktivität möglichst uneingeschränkt.
+
+Die Kamera wird nur für einen QR-Code-Import benötigt. Das eigene Profilbild wählst du über die Android-Datei-/Fotoauswahl. Erteile nur die benötigten Freigaben. Die App benötigt kein WLAN-Passwort.
+
+### 5.4 Bot-Freigabe und ioBroker-Verbindung testen
+
+1. Bestätige im Dialog **Bot-Freigabe**, dass du den Bewohner wie in Schritt 4.2 freigegeben hast.
+2. Wähle im nächsten Dialog **Verbindung testen**.
+3. Warte auf die verschlüsselte Rückantwort von ioBroker. Der Test kann bis zu 60 Sekunden dauern.
+4. Wenn der Test erfolgreich ist, erscheint **Einrichtung abgeschlossen**. Wähle **Fertig**.
+
+Der Test bestätigt unter anderem die Erreichbarkeit des Scripts, die Verschlüsselung, die Personenkennung und die benötigten Datenpunkte. Er verändert die Anwesenheitszustände nicht und garantiert keinen gültigen GPS-Fix oder zukünftigen Nachrichteneingang.
+
+Bei einem Fehler prüfe die Telegram-Instanz, den Code, den Absendernamen, die Direktchat-ID, `TEST_MODE = false` und die Script-Version. Wiederhole danach den Test.
+
+### 5.5 Überwachung starten
+
+Nach erfolgreicher Einrichtung wird die Schaltfläche **Überwachung starten** freigeschaltet. Tippe auf die grüne Schaltfläche.
+
+Sobald die Überwachung läuft, erscheint **Standortüberwachung – aktiv**. Die App zeigt den aktuellen Status und die vier Verbindungsanzeigen an.
+
+## 6. GeoCheck im Alltag verwenden
+
+Auf dem Hauptbildschirm siehst du dein Profilbild, deinen Namen, den aktuellen Anwesenheitsstatus und die Steuerung. Heimatposition und Entfernungen lassen sich aufklappen. Die Überwachung kann über die rote Schaltfläche **Überwachung stoppen** beendet werden.
+
+![GeoCheck-Designvorschau: Drei-Punkte-Menü, Benachrichtigungen, Verschlüsselung und App-Sicherheit](docs/screenshots/geocheck-einstellungen.png)
+
+*Designvorschau der Einstellungen, keine echten Geräte-Screenshots.*
+
+### Drei-Punkte-Menü
+
+| Menüpunkt | Funktion |
+| --- | --- |
+| **Diagnose** | Telegram- und Bot-Verbindung, GPS-Qualität, WLAN, letzter Messzeitpunkt, Entfernung und Nachrichtenversand prüfen. |
+| **Benachrichtigungen** | Meldungen zu Telegram, Bot, GPS, WLAN und den fünf Anwesenheitsstatus einzeln aktivieren oder deaktivieren. Standardmäßig sind die optionalen Meldungen ausgeschaltet. |
+| **Heimnetzwerksuche** | Weitere Heim-WLANs hinzufügen, entfernen oder nur GPS verwenden. |
+| **Nachrichtenverschlüsselung** | Den gespeicherten Code-Status prüfen bzw. einen neuen Code eingeben. Der vorhandene Code wird nicht im Klartext angezeigt. |
+| **App-Sicherheit** | App-Sperre, Sperrzeit und separate Authentifizierung für die QR-Konfiguration einstellen. |
+| **Konfiguration teilen** | Einen Haushalts-QR-Code für ein zusätzliches Gerät anzeigen. |
+| **Über GeoCheck** | App-Version, kompatibles Script, Entwickler- und Projektinformationen. |
+
+Heimatposition, Radien, Heim-WLAN und Nachrichtencode können bei gestoppter Überwachung geändert werden. Telegram-Abmeldung und die Testmeldung sind bei laufender Überwachung ebenfalls gesperrt. Die Diagnose und die optionalen Benachrichtigungen können während der Überwachung verwendet werden.
+
+![GeoCheck-Designvorschau: Diagnose, Heimnetzwerksuche und Konfiguration teilen](docs/screenshots/geocheck-diagnose-netzwerk-qr.png)
+
+*Die dargestellten Statuswerte und der QR-Code sind Beispiele. Verwende nur den auf deinem eingerichteten Gerät erzeugten QR-Code.*
+
+### Hinweise für den laufenden Betrieb
+
+- Die App nutzt GPS und tatsächliche Heim-WLAN-Verbindungen; sichtbare WLANs allein reichen nicht aus.
+- Bei schlechter Standortgenauigkeit, widersprüchlichen Quellen oder fehlenden Informationen kann der Status **Unbekannt** erscheinen.
+- Telegram bestätigt normale Nachrichten lediglich bis zum Telegram-Dienst. Das ist keine dauerhafte Empfangsbestätigung von ioBroker.
+- Während der Überwachung benötigt Android eine laufende Standortdienst-Benachrichtigung, auch wenn alle optionalen Ereignismeldungen ausgeschaltet sind.
+- Nach einem Neustart des Smartphones muss die Überwachung wieder gestartet werden.
+- Ein Wechsel auf einen neuen Nachrichtencode oder eine neue Telegram-Anmeldung kann eine erneute Verbindungsprüfung erfordern.
+
+## 7. Datenpunkte für Automationen
+
+Die Datenpunkte befinden sich nach erfolgreichem Scriptstart im ioBroker unter:
+
+`0_userdata.0.PresenceCheck.persons.<Name>.`
+
+Beispiel für `MaxMustermann`: `0_userdata.0.PresenceCheck.persons.MaxMustermann.home`.
+
+| Datenpunkt | Typ | Bedeutung |
 | --- | --- | --- |
-| presence | String | Endstatus (App primär, UniFi nur Rückfall bei UNKNOWN). |
-| home | Boolean | HOME |
-| away | Boolean | AWAY nach Verzögerung |
-| returning | Boolean | RETURNING |
-| nearby | Boolean | NEARBY |
-| wifi | String | Optionaler UniFi-Status; nicht der WLAN-Status des Smartphones. |
-| gps | String | Historische ID: enthält jetzt den kombinierten App-Status aus GPS/Heim-WLAN. |
-| lastSeen | String | Empfangszeit letzter akzeptierter App-Meldung (ISO UTC). |
+| `presence` | String | Kombinierter Endstatus: HOME, NEARBY, RETURNING, AWAY oder UNKNOWN |
+| `home` | Boolean | Person ist zu Hause |
+| `nearby` | Boolean | Person ist in der Nähe |
+| `returning` | Boolean | Person ist auf dem Heimweg |
+| `away` | Boolean | Person ist ausdrücklich abwesend (standardmäßig nach 120 Sekunden Verzögerung) |
+| `gps` | String | Letzter ermittelter App-Status aus GPS bzw. Heim-WLAN |
+| `wifi` | String | Status der optionalen UniFi-Quelle, nicht das direkte App-Heim-WLAN |
+| `lastSeen` | String | Empfangszeit der letzten akzeptierten App-Meldung |
 
-Gesamtwerte unter `0_userdata.0.PresenceCheck.status.`: someoneHome, everyoneAway, someoneReturning, presenceUnknown.
- 
-App HOME, NEARBY, RETURNING und AWAY haben Vorrang. Bei fehlender, abgelaufener oder UNKNOWN-App-Meldung gilt ein verlässliches UniFi-HOME als positive Rückfallebene. UniFi allein setzt kein AWAY. Bei einer App-AWAY-Meldung gilt die 120-s-Verzögerung; kein UniFi-AWAY erforderlich. Eine unklare Anwesenheit bedeutet nicht Abwesenheit. Vorhandene UniFi-Aliase werden nur gelesen.
+Unter `0_userdata.0.PresenceCheck.status.` findest du zusätzlich die Haushaltswerte:
 
-GPS-Fix: Genauigkeit maximal 100 m, bei Eingang maximal 2 Minuten alt, für lokale Auswertung maximal 6 Minuten alt. Keine Übernahme von Messungen vor Dienststart. An unscharfen Radiusgrenzen kann der letzte eindeutig gemessene Status maximal 90 Sekunden gehalten werden, ohne den ursprünglichen Zeitstempel zu erneuern; danach UNKNOWN. Der Fix bleibt maximal sechs Minuten gültig.
+| Datenpunkt | Bedeutung |
+| --- | --- |
+| `someoneHome` | Mindestens eine Person ist zu Hause |
+| `everyoneAway` | Alle eingetragenen Personen sind ausdrücklich abwesend |
+| `someoneReturning` | Mindestens eine Person ist auf dem Heimweg |
+| `presenceUnknown` | Mindestens eine Person hat einen unbekannten Status |
 
-## 9. Datenschutz
+Nutze beispielsweise `home` oder `someoneHome` für Komfortbeleuchtung oder Heizungsprofile, ohne diese Daten als alleinige Sicherheitsentscheidung zu verwenden. **UNKNOWN darf nicht wie AWAY behandelt werden.** UniFi-HOME kann bei unklarem App-Status als positive Rückfallebene dienen.
 
-GeoCheck wird freiwillig eingerichtet und betrieben. Koordinaten, Profilbilder, WLAN-Namen und Heimatadresse werden nicht per Telegram übertragen. Profilbilder und Einstellungen bleiben lokal. Nur der optionale bestätigte Geocoding-Abruf kann Koordinaten an den Android-Geocoding-Anbieter senden. Die verschlüsselte Präsenzmeldung enthält Personenkennung, Status, Zeitstempel und Erkennungsquelle. Metadaten des Telegram-Chats bleiben sichtbar. Mobilfunk-, Standort-, Telegram- und Android-Hintergrundbeschränkungen können die Überwachung unterbrechen. Ein kurzer gemeinsam genutzter Code und die Absender-/Direktchat-Prüfung ersetzen keine starke Sicherheitsauthentifizierung.
+## 8. Weitere Bewohner hinzufügen
 
-## 10. Versionshistorie
+1. Ergänze im ioBroker-Script ein Objekt für die neue Person; verwende eine eigene Kennung und echte Direktchat-ID.
+2. Lasse im Telegram-Adapter neue Benutzer vorübergehend zu, registriere den Bewohner wie in Abschnitt 4.2 und aktiviere die Sperre anschließend wieder.
+3. Öffne auf einem bereits eingerichteten Smartphone **⋮ → Konfiguration teilen**. Bestätige die Geräteauthentifizierung, wenn der standardmäßig aktivierte QR-Schutz eingeschaltet ist.
+4. Starte GeoCheck auf dem zusätzlichen Smartphone, bestätige den Sicherheitshinweis und wähle **Konfiguration importieren → QR-Code scannen**.
+5. Scanne den angezeigten QR-Code und bestätige die Übernahme.
+6. Wähle auf dem neuen Gerät ein eigenes Profilbild und eine eigene Personenkennung, melde dich mit dem persönlichen Telegram-Konto an und bestätige die übernommenen Haushaltsdaten.
+7. Gib den gemeinsamen Nachrichtencode separat ein. Schließe die Bot-Freigabe und den ioBroker-Verbindungstest ab.
+8. Starte die Überwachung.
 
-### V1.5.0 – Aktueller Entwicklungsstand
+Der QR-Code überträgt Botname, API-ID, API-Hash, Heimatkoordinaten, Radien und Heim-WLAN-Namen. Er enthält **keine** persönliche Telegram-Sitzung, keine Telefonnummer, keine Passwörter, kein Profilbild und keinen Nachrichtencode. Er ist vertraulich, nicht selbst verschlüsselt und nur persönlich mit vertrauenswürdigen Haushaltsmitgliedern zu teilen.
 
-- Einheitliches helles Design mit blauem Akzent, abgerundeten Karten, Linien-Icons, blauen Abschnittsüberschriften, grünen Statusanzeigen und gemeinsamen Dialog-/Button-Stilen.
-- Nach dem Vollbild-Intro und dem verpflichtenden Sicherheitshinweis expliziter Einrichtungsbildschirm mit „QR-Code scannen“ und „Einrichtung starten“. Kompakte Beispielanimation bleibt oberhalb sichtbar. QR-Import blendet API-ID, API-Hash und den Telegram-Weblink weiterhin aus.
-- Sieben Einrichtungsseiten, Standortkontrolle, Verschlüsselung, Bot-Freigabe, animierter ioBroker-Test und Abschluss bleiben vollständig erhalten.
-- Übersicht: Profil und groß dargestellter Status, farbige Statusanzeige, Heimatposition und Entfernungen standardmäßig eingeklappt, Steuerung ohne Klappmenü. Start grün, Stopp rot. „Testmeldung senden“ übermittelt weiterhin ausschließlich einen UNKNOWN-Teststatus.
-- Alle sechs Drei-Punkte-Dialoge harmonisiert: Diagnose, Benachrichtigungen (alle bisherigen Optionen inkl. UNKNOWN), Heimnetzwerksuche, Nachrichtenverschlüsselung mit deutlichem Hinweis und Sichtbarkeitsschalter für die neue Eingabe, App-Sicherheit, Konfiguration teilen.
-- Während der Überwachung sind Heimnetzwerk- und Verschlüsselungseinstellungen einsehbar, Änderungen bleiben gesperrt. Kein QR-Code-Export in andere Apps; es gibt eine Vergrößerungsfunktion und die bisherige 60-Sekunden-Autoausblendung.
-- Unabhängig einstellbare App- und QR-Anzeigesperre (beide standardmäßig aktiv), bestehende Karenzzeit, sofortige Sperre beim Ausschalten des Displays und obligatorische Authentifizierung vor Änderung der Sicherheitseinstellungen.
-- Unveränderte Kommunikation GEOCHECK1 und ioBroker-Script V1.2.1; keine zusätzlichen Datenpunkte. Kein Ersatz eines bereits funktionierenden V1.2.1-Scripts erforderlich.
-- Lokale Kotlin-Kompilierung gegen Android-/Bibliotheks-Klassen, QR-JUnit-Tests und Node.js-Protokoll-/Release-Tests; GitHub-APK-Build und Sicht-/Praxistest auf Android noch erforderlich.
+## 9. Datenschutz und App-Sicherheit
 
-### V1.4.9 – Siebenstufiger Einrichtungsassistent
+- Standortkoordinaten und WLAN-Namen für die laufende Anwesenheitserkennung werden lokal ausgewertet. Für die Adressanzeige bei der Heimatposition kann Androids Geocoding-Dienst Koordinaten an einen externen Anbieter senden.
+- Der persönliche Telegram-Direktchat transportiert verschlüsselte GeoCheck-Nachrichten. Telegram kann Kommunikationsmetadaten wie Absender, Empfänger und Zeitpunkt erkennen. Der achtstellige Code ist begrenzt sicher; wähle ihn zufällig und halte ihn privat. Die Nachrichtenverschlüsselung ersetzt keine sicherheitskritische Zugangskontrolle.
+- Unter **⋮ → App-Sicherheit** sind App-Schutz und QR-Schutz standardmäßig aktiviert. Je nach Android-Version und Gerät können Fingerabdruck, sichere Biometrie, PIN, Muster oder Passwort verwendet werden.
+- Die App-Sperre kann mit einer Karenzzeit eingestellt werden (Standard zwei Minuten); beim Ausschalten des Displays kann eine sofortige Sperre erfolgen. Änderungen an der App-Sicherheit erfordern immer eine separate Geräteauthentifizierung.
+- Der QR-Code wird nach 60 Sekunden oder beim Wechsel in den Hintergrund geschlossen. Bewahre ihn nicht in öffentlichen Screenshots auf.
+- Alle Bewohner müssen wissen und einverstanden sein, dass ihr Anwesenheitsstatus an das gemeinsame Smart Home übermittelt wird. Installiere GeoCheck nicht heimlich auf fremden Geräten.
 
-- Bildschirmfüllendes animiertes Intro mit Text-Overlay, 7 Sekunden je Textsequenz, verpflichtende Sicherheitsbestätigung und langsamerer Übergang in die Beispielanimation.
-- Sieben getrennte Einrichtungsseiten: Profil, Kontodaten, Telegram-Anmeldung, Standort, Entfernungen, WLAN, Verschlüsselung.
-- Direkter Telegram-Aufruf soweit unterstützt, kein zusätzlicher Code-einfügen-Button, Standortfreigabe auf Benutzeraktion und automatische Adresskontrolle.
-- Strukturierte Bot- und ioBroker-Dialoge mit animiertem Verbindungstest und eigener Erfolgsillustration, Abbruchbestätigung bei WLAN und Verschlüsselung.
-- Profil und Anwesenheitsstatus auf der Übersicht, eingeklappte Standort-/Radiusgruppen, feste Steuerung; zwei nebeneinander angeordnete Benachrichtigungsaktionen, deutlicher Verschlüsselungsstatus und App-Sicherheit vor QR-Teilen.
-- Protokoll und ioBroker-Script V1.2.1 unverändert; erste vollständige APK- und Geräteprüfung noch offen.
+## 10. Hilfe bei Problemen
 
-### V1.4.8
+| Problem | Was kann ich tun? |
+| --- | --- |
+| Kein Telegram-Anmeldecode | Telefonnummer im internationalen Format prüfen, normale Telegram-App öffnen und auf den angezeigten Anmeldeschritt achten. Keine wiederholten Anfragen in kurzer Folge. |
+| Telegram verbunden, Bot nicht gefunden | Exakten Bot-Benutzernamen einschließlich korrekter Endung prüfen; Bot im Direktchat starten. |
+| Keine Nachricht in ioBroker | Telegram-Adapter, Instanznummer, Internetverbindung, Bot-Token und Benutzerfreigabe prüfen. |
+| „Unbekannte Person oder Absender“ im Log | `name`, `telegramName` und persönliche `telegramID` mit der tatsächlichen Nachricht und Chat-ID vergleichen. |
+| Verbindungstest nicht erfolgreich | Script V1.2.1, korrekten Nachrichtencode, Gerätezeit, Datenpunkte und `TEST_MODE = false` prüfen. |
+| GPS meldet UNKNOWN | Präzisen Standort erlauben, GPS aktivieren, Messgenauigkeit und Heimatkoordinaten kontrollieren. |
+| WLAN wird nicht erkannt | Standortfreigabe und Standortdienst kontrollieren, exakten WLAN-Namen manuell hinterlegen. |
+| Status aktualisiert sich bei gesperrtem Handy nicht | Laufende Überwachung, Android-Akkuoptimierung, Standortfreigabe, Verbindung und Diagnose prüfen. |
+| Start-Schaltfläche ist deaktiviert | Einrichtung abschließen, Berechtigungen gewähren, Bot und ioBroker-Verbindung bestätigen. |
+| Beim Update meldet Android einen Signaturfehler | Prüfe, ob die APK vom gleichen vertrauenswürdigen Anbieter und mit derselben Signatur erstellt wurde. Nicht vorschnell deinstallieren, da lokale Konfiguration, Code und Telegram-Sitzung verloren gehen können. |
 
-- Verpflichtende Bestätigung „Ich habe verstanden“ am Ende des ersten Intros; Weiter-Button erst nach aktiver Auswahl freigeschaltet.
-- Kein zeitgesteuertes Fortsetzen des Sicherheitshinweises. Überspringen führt zum Hinweis, nicht daran vorbei. Bei deaktivierten Animationen statische Bestätigung. Beim Beenden vor Bestätigung erscheint das Intro bei erneutem Start der Ersteinrichtung wieder.
-- Lokale Bestätigung wird erst beim Weiter-Button gespeichert. Bereits eingerichtete Installationen müssen die Ersteinrichtung nicht wiederholen. Script V1.2.1 unverändert.
+Bei Bedarf kannst du bei gestoppter Überwachung **Testmeldung senden** auswählen. Sie sendet einen UNKNOWN-Teststatus; dadurch können sich die normalen ioBroker-Anwesenheitsdatenpunkte ändern. Prüfe daher vorher, ob deine Komfortautomationen darauf reagieren. Der einmalige ioBroker-Verbindungstest ist dagegen ohne Änderung der Anwesenheitszustände vorgesehen.
 
-### V1.4.7
+Wenn du ein Problem melden möchtest, öffne auf GitHub den Bereich **Issues**. Gib dabei die App-Version, Script-Version, Android-Version und eine kurze Problembeschreibung an. Entferne aus Log-Auszügen und Bildern unbedingt personenbezogene Informationen, Zugangsdaten, Standortkoordinaten und QR-Codes.
 
-- Neue Reihenfolge im Drei-Punkte-Menü: Diagnose, Benachrichtigungen, Heimnetzwerksuche, Nachrichtenverschlüsselung, Konfiguration teilen; zusätzlich App-Sicherheit nach der Einrichtung.
-- QR-Import: API-Daten und Link werden ausgeblendet; manuelle Einrichtung bleibt möglich.
-- Einmaliges Vollbild-Intro mit animierten Texten, sichtbarem Sicherheitshinweis und Übergang in die kompakte, überarbeitete GeoCheck-Beispielanimation. Zonenbeschriftungen, Fußweg, Straße und Statuswechsel-Nachrichten.
-- Keine App-Sperre im ersten Einrichtungsassistenten, danach einstellbare Karenzzeit und separate Authentifizierung für QR-Export und Sicherheitseinstellungen.
-- Benachrichtigungsdialog: Systemaktion im festen Dialogfuß statt abgeschnittenem blauem Button.
-- ioBroker Script V1.2.1, Datenpunkte und Auswertungslogik unverändert. APK-/Gerätetest offen.
+## 11. Versionsübersicht
 
-### V1.4.6
+| GeoCheck | ioBroker-Script | Funktionen für Anwender |
+| --- | --- | --- |
+| V1.5.1 | V1.2.1 | Projektinformationen unter „Über GeoCheck“; alle Funktionen der V1.5.0 |
+| V1.5.0 | V1.2.1 | Einheitliche Bedienoberfläche, QR-Einrichtungswahl, einstellbare App- und QR-Sicherheit |
+| V1.4.9 | V1.2.1 | Siebenstufiger Einrichtungsassistent, Heimatposition und Radiusgruppen |
+| V1.4.2–V1.4.8 | V1.2.1 | QR-Konfiguration, Benachrichtigungen, ioBroker-Verbindungstest und App-Sicherheit je nach Version |
+| V1.4.0–V1.4.1 | V1.2.0 oder V1.2.1 | ioBroker-Verbindungstest und Benachrichtigungen je nach Version |
+| V1.3.x | V1.1.0–V1.2.1 | Verschlüsselte Statusübertragung und Heim-WLAN-Erkennung |
 
-- Einheitliche öffentliche GeoCheck-Namen für ZIP, Workflow, Artifact und APK; unveränderter Paketname sowie bisherige Datenpunkte.
-- Klar gekennzeichnete Profilbild-Pflichtauswahl mit neutralen Avatar-Namen Alex und Robin sowie eigenem Foto.
-- Komfortable Telegram-Codeeingabe: Telegram öffnen, selbst kopierten Code einfügen, erwartete Länge prüfen und ausdrücklich bestätigen.
-- Standort-, Radien- und Adressbestätigung in einem eigenen Einrichtungsdialog; automatische Rückkehr nach Erfassung und Weiterleitung zum Heim-WLAN nach Bestätigung.
-- Optionale Benachrichtigungen erst nach abgeschlossener Einrichtung und tatsächlichem Wechsel; erste Anwesenheitsbeobachtung still, Dienstanzeige generisch und standardmäßig lautlos.
-- Verpflichtende Android-Authentifizierung vor App-Zugriff und QR-Konfigurationsexport, erneute Sperre beim Verlassen, QR-Schließung nach 60 Sekunden. Kein direktes ungeschütztes Stoppen aus der Dienstbenachrichtigung.
-- Script V1.2.1 und Telegram-Protokoll unverändert; keine neuen ioBroker-Datenpunkte.
-- Lokale Kotlin-Kompilierung gegen Android-API-Referenz und Bibliotheken, drei QR-Unit-Tests sowie ioBroker- und Quellcode-Prüfungen erfolgreich. Der vollständige Gradle-APK-Build und praktische Tests der Android-Authentifizierung, UI-Übergänge, Standort- und QR-Funktionen auf echten Geräten stehen noch aus.
-
-### V1.4.5
-
-- Buildfix für ZXing Android Embedded 4.3.0: nicht vorhandene Konstante `QR_CODE_TYPES` durch eine explizite QR-Code-Formatliste ersetzt.
-- Scanner-Aufrufe getrennt, um die Java/Kotlin-API eindeutig anzusprechen.
-- QR-Scanner bleibt auf QR-Codes beschränkt. Animation, Smart-Home-Beschriftung, Telegram-Protokoll, QR-Inhalt und Script V1.2.1 bleiben unverändert.
-
-### V1.4.4
-
-- ioBroker-Logo vollständig aus der App entfernt; neutrale Beschriftung „Smart Home“ am Haus und in der Beispielstatusanzeige.
-- Bestehende Animation, QR-Einrichtung, Telegram-Übertragung und Script V1.2.1 bleiben technisch unverändert.
-- Keine neuen ioBroker-Datenpunkte.
-
-### V1.4.3
-
-- Animierter Willkommensbildschirm mit lokalem Beispielszenario für Fußgänger, Auto, Haus und ioBroker-Anwesenheit.
-- Wahl zwischen manueller Einrichtung und lokalem QR-Import.
-- Drei-Punkte-Menü „Konfiguration teilen“; QR-Code ohne persönliche Anmeldedaten oder Verschlüsselungscode.
-- Importprüfung mit ausdrücklicher Bestätigung und erneuter Einrichtungskontrolle.
-- Ausschließlich Telegram; keine neuen Datenpunkte. Script V1.2.1 unverändert kompatibel.
-- GitHub Actions führt zusätzlich QR-Konfigurations-Unit-Tests aus. Android-/Kamera-Praxistest offen.
-
-### V1.4.2
-
-- ioBroker-Script V1.2.1: verpflichtende, eindeutige positive Telegram-Direktchat-ID je Bewohner; Startabbruch bei fehlender oder fehlerhafter Konfiguration.
-- Absendername und Direktchat-ID werden vor der Entschlüsselung geprüft. Gruppen, Kanäle und unbekannte Absender werden verworfen, ohne Antwort des Scripts.
-- Die entschlüsselte Personenkennung muss zum bereits zugelassenen Direktchat gehören.
-- Einrichtungsassistent um Bot-Freigabe erweitert (7 Schritte). Einmaliger erneuter Verbindungstest mit Script V1.2.1 erforderlich.
-- README mit Telegram-Adapter-Freigabe und empfohlenen Sicherheitsoptionen; keine zusätzlichen ioBroker-Datenpunkte.
-- Fortbestehende Einschränkung: Telegram-Adapter stellt Text und Chat-ID nicht atomar bereit. Keine alleinige Alarm-/Sicherheitssteuerung.
-
-### V1.4.1
-
-- Neues Drei-Punkte-Untermenü „Benachrichtigungen“ mit lokal gespeicherten, einzeln wählbaren Checkboxen.
-- Telegram-, Bot-, GPS- und Heim-WLAN-Verbindungsänderungen sowie HOME, NEARBY, RETURNING, AWAY und UNKNOWN separat aktivierbar.
-- Keine Wiederholungsbenachrichtigungen bei unverändertem Zustand; eigene Android-Kanäle für beide Kategorien.
-- Einstellungen jederzeit anpassbar, keine Änderung des Nachrichtenprotokolls oder der ioBroker-Datenpunkte.
-- ioBroker-Script V1.2.0 unverändert ausführbar; Kompatibilitätsangabe ergänzt.
-
-### V1.4.0
-
-- Sechsstufiger Einrichtungsassistent nach Telegram-Anmeldung: Berechtigungen, Akku, Heimatposition, Heimnetz, Code und Verbindungsprüfung.
-- Einmalige verschlüsselte Rückantwort von ioBroker, mit zufälliger Prüf-ID und sicherem Direktchat-Ziel; keine Anwesenheitsänderung.
-- ioBroker-Script V1.2.0; ältere verschlüsselte App-Meldungen bleiben kompatibel, keine neuen Datenpunkte.
-- Häufigere GPS-Abfragen bei NEARBY, RETURNING und UNKNOWN; aktive Einzelabfragen bei GPS-Aussetzern.
-- Intervall für Statusmeldungen bei neuen Fixes von 15 auf 5 Minuten reduziert; begrenzte Stabilisierung unscharfer Radiusgrenzen und zusätzliche Diagnose.
-- Automatisierte Tests prüfen u. a. simulierte Rückantwort, falsche Codes, Chat-ID, Replay und unveränderte Datenpunkte. Android-/Telegram-Praxistests noch offen.
-
-### V1.3.1
-
-- Drei-Punkte-Menü auf der Standortseite pulsiert dezent orange, solange kein gültiger Verschlüsselungscode gespeichert ist.
-- Bei deaktivierten Systemanimationen bleibt der orange Hinweis statisch.
-- Der Menüeintrag zeigt „Code fehlt“, bis der Code gespeichert ist.
-- Kompatibilitätstabelle und Scriptkopf ergänzt; ioBroker-Script V1.1.0 funktional unverändert.
-
-### V1.3.0
-
-- Drei-Punkte-Menü: Diagnose, Heimnetzwerke, Nachrichtenverschlüsselung.
-- Heim-WLAN-Auswahl, mehrere SSIDs, aktuelles WLAN übernehmen und manuelle Eingabe.
-- Ereignisbasierte WLAN-Erkennung, Kombination mit GPS auf dem Smartphone, zusätzliche WLAN-LED und Diagnose.
-- Verbindlicher achtstelliger Code, lokal Keystore-geschützt; AES-256-GCM/PBKDF2 und verschlüsselte Testmeldung.
-- ioBroker-Script V1.1.0 entschlüsselt und authentifiziert die Nachricht, lehnt Klartext standardmäßig ab und verwendet UniFi nur als positive Rückfallebene.
-- Keine neuen ioBroker-Datenpunkte; historischer `gps`-Datenpunkt enthält kombinierten App-Status.
-- Quellcode, GitHub-Workflow, README und automatischer Node.js-Test aktualisiert.
-
-### V1.2.0
-
-- Neutraler vorbelegter Benutzername `MaxMustermann`.
-- Allgemeiner Botname-Platzhalter `@DeinGeoBot`.
-- Profilbildauswahl bereits während der Ersteinrichtung erforderlich.
-- Zwei integrierte Avatarbilder (männlich und weiblich) zur lokalen Auswahl.
-- Eigenes Profilbild weiterhin über Android-Bildauswahl möglich.
-- Bereits eingerichtete Benutzer, gespeicherte Namen und Botnamen werden bei kompatiblen Updates nicht überschrieben.
-
-### V1.1.9 – Zwischenstand
-
-- Neutrale Vorgabe für die Benutzerkennung statt eines persönlichen Namens.
-- In V1.2.0 durch die konkrete Vorbelegung `MaxMustermann` ersetzt.
-
-### V1.1.8
-
-- Link zur offiziellen Telegram-Entwicklerseite `my.telegram.org` während der Einrichtung.
-- Link nach erfolgreicher Einrichtung ausgeblendet; bei notwendiger Korrektur erneut zugänglich.
-
-### V1.1.7
-
-- Umbenennung der App von PresenceCheck in **GeoCheck**.
-- Anpassung des App-Namens, der Seitentitel und der Dienstbenachrichtigung.
-- Beibehaltung von Paketname, Telegram-Protokoll und ioBroker-Datenpunkten zur Kompatibilität.
-
-### V1.1.6
-
-- Grüne Schaltfläche zum Starten der Überwachung.
-- Rote Schaltfläche zum Stoppen der Überwachung.
-- Nicht verfügbare Schaltflächen bleiben grau.
-- Eindeutige Beschriftung der Start-/Stopp-Funktion.
-
-### V1.1.5
-
-- Tatsächlich installierte App-Version im Kopfbereich beider Ansichten sichtbar.
-
-### V1.1.4
-
-- Neues Home-Radar-Logo mit blauem Haus, Erfassungsringen und grüner Statusmarkierung.
-- Einheitliches App- und Kopfsymbol.
-
-### V1.1.3
-
-- Kompakte Verbindungsleiste nur noch mit Telegram, Bot und GPS.
-- Überwachungsstatus in den App-Titel integriert.
-- Diagnose über das Menü statt über eine zusätzliche Schaltfläche.
-- Optionaler, nicht editierbarer Adresshinweis zur Heimatposition.
-- Weitere Überarbeitung der Prüfung neuer Standortmessungen.
-
-### V1.1.2
-
-- Korrektur der GPS-Zeitstempelverarbeitung.
-- Keine Verwendung zwischengespeicherter Messungen von vor dem Dienststart.
-- Keine erneute Übertragung einer alten Messung mit künstlich aktualisiertem Messzeitpunkt.
-
-### V1.1.1
-
-- Separates Diagnose-Untermenü für GPS-Qualität, Messzeiten, Entfernungen und Nachrichtenversand.
-- Anzeige der Telegram-Sendebestätigung getrennt vom ioBroker-Empfang.
-
-### V1.1.0
-
-- Überarbeitetes Android-Design mit separater Anmeldung und Standortübersicht.
-- Schrittweise Freigabe der Anmeldefelder abhängig vom Telegram-Status.
-- Deutsche Telefonnummernformate und Normalisierung der Landesvorwahl.
-- Profilbildanzeige und Verbindungs-LEDs.
-- Abfrage der notwendigen Android-Berechtigungen und Hinweise bei fehlenden Freigaben.
-- Abhängigkeit der Schaltflächen vom Überwachungszustand.
-
-### V1.0.0 – PresenceCheck
-
-- Erste Android-Testversion zur GPS-gestützten Anwesenheitserkennung über Telegram/TDLib.
-- Konfigurierbare Heimatposition und Entfernungsradien.
-- Übertragung von `HOME`, `NEARBY`, `RETURNING`, `AWAY` und `UNKNOWN`.
-- Statuswechsel und regelmäßige Statusmeldungen.
-- ioBroker-Script V1.0.0 mit kombinierter GPS-/WLAN-Auswertung, Gültigkeitsprüfung, Abwesenheitsverzögerung und automatischer Datenpunkterstellung.
+Für eine neue Einrichtung empfiehlt sich immer die zur veröffentlichten App passende Script-Version. Bei einem Update von V1.5.0 auf V1.5.1 kann das bestehende Script V1.2.1 unverändert weiterverwendet werden.
 
 ---
 
-GeoCheck – private Anwesenheitserkennung für Android und ioBroker, ohne direkten Internetzugriff auf die ioBroker-Installation.
+**GeoCheck – Dein Standort. Dein Smart Home.**
+
+Entwickler: **peoples0815** · © 2026 peoples0815
+
+Ein unabhängiges, kostenloses Projekt für die Hausautomation, kein offizielles Produkt von Telegram oder ioBroker. Für die Nutzung und Weitergabe gelten die im Repository veröffentlichten Lizenzbedingungen, sofern eine Lizenz vorhanden ist. Drittanbieterbibliotheken behalten ihre jeweiligen Lizenzbedingungen.
