@@ -4,7 +4,6 @@
 
 ![Android](https://img.shields.io/badge/Android-1.0.0-3579b5)
 ![Adapter](https://img.shields.io/badge/Adapter-1.0.1-3579b5)
-![Installationen](https://img.shields.io/badge/Installationen-noch%20keine%20Daten-lightgrey)
 ![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35)
 ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)
 
