@@ -1,6 +1,6 @@
-# ioDaho
+# <img src="admin/iodaho.svg" width="44" height="44" align="middle" alt="ioDaho-Logo"> ioDaho
 
-**Anwesenheitserkennung für dein smartes „Dahoam“** 
+**Anwesenheitserkennung für dein smartes „Dahoam“**
 · Android V1.0.0 · ioBroker-Adapter V1.0.0 · Entwickler: peoples0815
 
 > [!WARNING]
