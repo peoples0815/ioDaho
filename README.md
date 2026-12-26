@@ -1,7 +1,7 @@
 # GeoCheck
 
 **Dein Standort. Dein Smart Home.** 
------------------------------------
+
 · Android V3.0.2 · empfohlen: ioBroker-Adapter V0.2.6 · Entwickler: peoples0815
 
 > [!WARNING]
