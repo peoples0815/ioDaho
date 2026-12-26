@@ -1,7 +1,8 @@
-# <img src="admin/iodaho.svg" width="44" height="44" align="middle" alt="ioDaho-Logo"> ioDaho
+<h1><img src="./iodaho-logo.png" width="48" height="48" alt="ioDaho-Logo" align="middle" /> ioDaho</h1>
 
 **Anwesenheitserkennung für dein smartes „Dahoam“**
-· Android V1.0.0 · ioBroker-Adapter V1.0.0 · Entwickler: peoples0815
+
+**Android V1.0.0** · ioBroker-Adapter V1.0.x · Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** ioDaho ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
@@ -15,7 +16,7 @@ Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigene
 ## Voraussetzungen
 
 > [!IMPORTANT]
-> **Kompatibilität:** ioDaho verwendet ausschließlich persönliche Sendebots. Alte persönliche Telegram-Benutzersitzungen und frühere Script-Nachrichten werden nicht unterstützt. Bestehende freigegebene Sendebot-Registrierungen aus GeoCheck können beim Umstieg übernommen werden (siehe Abschnitt 5).
+> **Kompatibilität:** ioDaho verwendet ausschließlich persönliche Sendebots. Alte persönliche Telegram-Benutzersitzungen und frühere Script-Nachrichten werden nicht unterstützt.
 
 | Voraussetzung | Administrator | Bewohner |
 |---|---|---|
@@ -26,7 +27,7 @@ Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigene
 
 - Android 8 oder neuer (mit Google Play-Diensten für die Standortermittlung).
 - Internetzugang auf Smartphone und ioBroker, Standortberechtigung, bei Heim-WLAN genaue Standortfreigabe und gegebenenfalls Berechtigung für Geräte in der Nähe.
-- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **ioDaho-Adapter V1.0.0**.
+- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **ioDaho-Adapter V1.0.x**.
 - Ein eigener Telegram-Empfangsbot, dessen Token nur im Adapter gespeichert wird. Nicht gleichzeitig mit einem anderen Adapter oder Webhook verwenden.
 - Bewohner müssen über die Standortauswertung und den Zweck informiert sein.
 
@@ -136,17 +137,7 @@ Unter `iodaho.0.residents.<Bewohner>`:
 
 Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbild sowie den Verlauf. Für VIS-1 und VIS-2 kann die ioDaho-Bewohnerkarte aus den Webkomponenten verwendet werden, sofern die VIS-Version sie unterstützt. Den jeweiligen Historien-Datenpunkt auswählen. Für Details siehe [Adapter](https://github.com/peoples0815/ioBroker.iodaho).
 
-## 5. Umstieg von GeoCheck zu ioDaho
-
-Für Neuinstallationen ist dieser Abschnitt nicht erforderlich.
-
-1. ioBroker inklusive Instanzdaten sichern. Die bisherige GeoCheck-Instanz nicht deinstallieren. Die alte Instanz vollständig deaktivieren und den [neuen ioDaho-Adapter](https://github.com/peoples0815/ioBroker.iodaho) installieren. Die Übernahme wie in dessen Anleitung beschrieben vor dem ersten Start einschalten.
-2. Bestehende Sendebot-Registrierungen bleiben bei erfolgreicher Bestandsübernahme erhalten; es ist keine erneute Freigabe erforderlich. Alte persönliche Telegram-Benutzerregistrierungen werden weiterhin nicht akzeptiert und benötigen eine neue Sendebot-Einladung.
-3. Die erste signierte ioDaho-APK **manuell** aus dem neuen [GitHub-Repository](https://github.com/peoples0815/ioDaho/releases/latest) herunterladen und als Update über GeoCheck installieren. Der alte automatische Updatecheck kennt das neue Repository noch nicht. Die sichtbare Version beginnt bei 1.0.0; der interne Android-Versionscode steigt auf 39. Bei unveränderter App-ID und identischem Signaturschlüssel bleiben Einstellungen, Profilbild und Registrierung erhalten.
-4. Überwachung und Diagnose prüfen. In ioBroker Änderungen der Datenpunktpfade, Aliase, Automationen und VIS-Verknüpfungen berücksichtigen: aus `geocheck.0.residents.<Bewohner>` wird `iodaho.0.residents.<Bewohner>`. Bestehende Datenpunkte werden nicht automatisch umgebogen.
-5. Alte Instanz bis zum erfolgreichen Test deaktiviert behalten. Auf keinen Fall beide Instanzen gleichzeitig mit demselben Empfangsbot betreiben.
-
-## 6. Hilfe bei Problemen
+## 5. Hilfe bei Problemen
 
 - **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V1.0.0 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
 - **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem ioDaho-QR fortfahren.
@@ -178,5 +169,3 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 | Android-App | ioBroker-Adapter | Veröffentlichung |
 |---|---|---|
 | **1.0.0** | **1.0.x** | **First Release** – erste öffentliche ioDaho-Version. Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. |
-
-Die vorherigen Entwicklungsstände sind keine öffentlichen ioDaho-Releases. Bereits bestätigte GeoCheck-Sendebot-Verbindungen der Reihe 0.2.x werden während des Umstiegs weiter akzeptiert, damit die Einrichtung erhalten bleibt. Für neue Installationen ist ioDaho 1.0.x vorgesehen.
