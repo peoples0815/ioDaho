@@ -1,4 +1,8 @@
-<h1><img src="./iodaho-logo.png" width="48" height="48" alt="ioDaho-Logo" align="middle" /> ioDaho <br/> Android - App</h1>
+<h1>
+  <img src="./iodaho-logo.png" width="80" height="80" alt="ioDaho-Logo" align="left" />
+  ioDaho<br>
+  <sub>Android-App</sub>
+</h1>
 
 **Anwesenheitserkennung für dein smartes „Dahoam“**
 
