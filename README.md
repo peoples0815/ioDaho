@@ -1,6 +1,8 @@
 # GeoCheck
 
-**Dein Standort. Dein Smart Home.** · Android V3.0.2 · empfohlen: ioBroker-Adapter V0.2.6 · Entwickler: peoples0815
+**Dein Standort. Dein Smart Home.** 
+-----------------------------------
+· Android V3.0.2 · empfohlen: ioBroker-Adapter V0.2.6 · Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** GeoCheck ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
