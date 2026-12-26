@@ -1,6 +1,7 @@
 # ioDaho
 
-**Anwesenheitserkennung für dein smartes „Dahoam“** · Android V1.0.0 · ioBroker-Adapter V1.0.0 · Entwickler: peoples0815
+**Anwesenheitserkennung für dein smartes „Dahoam“** 
+· Android V1.0.0 · ioBroker-Adapter V1.0.0 · Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** ioDaho ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
