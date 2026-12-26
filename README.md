@@ -1,6 +1,6 @@
 # GeoCheck
 
-**Dein Standort. Dein Smart Home.** · Android V3.0.0 · empfohlen: ioBroker-Adapter V0.2.4 · Entwickler: peoples0815
+**Dein Standort. Dein Smart Home.** · Android V3.0.2 · empfohlen: ioBroker-Adapter V0.2.6 · Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** GeoCheck ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
@@ -21,11 +21,11 @@ Ab V3.0.0 läuft der Versand über die Telegram Bot API. Jedes Smartphone hat ei
 | Telegram-Konto und aktuelle Telegram-App zur Bot-Erstellung | Ja | Nein |
 | API-ID, API-Hash, Telefonnummer oder Telegram-Anmeldecode in GeoCheck | Nein | Nein |
 | Persönlicher Sendebot, verwaltet durch den Adapter | Richtet ihn ein | Wird per QR-Code übernommen |
-| GeoCheck-App V3.0.0 | Falls selbst Bewohner | Ja |
+| GeoCheck-App V3.0.2 | Falls selbst Bewohner | Ja |
 
 - Android 8 oder neuer (mit Google Play-Diensten für die Standortermittlung).
 - Internetzugang auf Smartphone und ioBroker, Standortberechtigung, bei Heim-WLAN genaue Standortfreigabe und gegebenenfalls Berechtigung für Geräte in der Nähe.
-- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **GeoCheck-Adapter V0.2.4** (empfohlen, ausschließlich V3).
+- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **GeoCheck-Adapter V0.2.6** (empfohlen, ausschließlich V3).
 - Ein eigener Telegram-Empfangsbot, dessen Token nur im Adapter gespeichert wird. Nicht gleichzeitig mit einem anderen Adapter oder Webhook verwenden.
 - Bewohner müssen über die Standortauswertung und den Zweck informiert sein.
 
@@ -85,6 +85,12 @@ Die folgenden vorhandenen Designvorschauen zeigen Profilbildauswahl, Überwachun
 
 </details>
 
+### Entfernungsradien und fließende Übergänge
+
+Im gestoppten Zustand können unter **Entfernungseinstellungen** alle drei Radien in ganzen Metern angepasst werden. Der Heimradius beträgt mindestens 50 m, wenn mindestens ein Heim-WLAN in GeoCheck eingerichtet ist, sonst mindestens 100 m. Die Mindestradien hängen von der Konfiguration ab, nicht davon, ob unterwegs gerade eine WLAN-Verbindung besteht. Wird „Nur GPS“ gewählt, muss ein kleinerer Heimradius korrigiert werden. Ungültige Eingaben werden rot umrandet und direkt unter dem betreffenden Feld erklärt; die Überwachung kann erst mit gültigen, aufsteigenden Radien gestartet werden.
+
+GeoCheck verwendet bei verwertbaren GPS-Messungen eine Hysterese an allen drei Radien. Beim ersten Fix gilt der eingegebene Radius; beim Wechsel einer Zone gilt ein kleiner Abstand auf beiden Seiten der Grenze (10 % des Radius, höchstens 50 m, zusätzlich begrenzt bei nah beieinanderliegenden Radien). Bei 50 m Heimradius und den üblichen weiteren Radien gilt beispielsweise: 40 m sind HOME, bei Bewegung nach außen bleibt HOME bis einschließlich 55 m, bei der Rückkehr wird HOME ab 45 m wieder erkannt. Dadurch entsteht durch normales Pendeln an der Grenze kein ständiger Statuswechsel. Fehlende, alte oder nicht ausreichend genaue GPS-Messungen können weiterhin UNKNOWN ergeben; die Erkennung ist keine exakte Ortsbestimmung.
+
 ## 4. GeoCheck im Alltag
 
 | Status | Bedeutung |
@@ -96,6 +102,21 @@ Die folgenden vorhandenen Designvorschauen zeigen Profilbildauswahl, Überwachun
 | UNKNOWN | Keine ausreichend zuverlässige oder aktuelle Information. |
 
 Im Menü ⋮ stehen Diagnose, Benachrichtigungen, Heimnetzwerksuche, Nachrichtenverschlüsselung, App-Sicherheit, weitere Bewohner und Projektinformationen bereit. Diagnose zeigt den letzten GPS-Fix und letzten Versand, Bot-Verbindung sowie die Profilbild-Quittierung. Die Telegram-Versandbestätigung allein beweist nicht, dass ioBroker den Anwesenheitsstatus übernommen hat. Der einmalige Verbindungstest prüft dagegen die verschlüsselte Rückantwort.
+
+### Updates der App
+
+GeoCheck prüft bei laufender App oder aktiver Überwachung höchstens alle drei Tage, ob auf [GitHub Releases](https://github.com/peoples0815/GeoCheck/releases/latest) eine neuere offizielle Version mit APK veröffentlicht wurde. Entwürfe und Vorabversionen werden nicht angeboten. Bei einer vollständig beendeten App findet keine eigenständige Hintergrundprüfung statt.
+
+- Ein schmaler Hinweis erscheint oben in der App. Bei erlaubten Android-Benachrichtigungen kann zusätzlich eine Update-Benachrichtigung erscheinen.
+- **Änderungen** klappt die Versionshinweise auf. **Später** unterdrückt weitere automatische Hinweise zu dieser Version.
+- Über **⋮ → Auf Updates prüfen** kannst du jederzeit manuell prüfen, auch nach „Später“.
+- **Herunterladen** öffnet die offizielle APK im Browser. Android übernimmt die Installation nach deiner Bestätigung. Bei gleicher App-ID und unverändertem Signaturschlüssel bleiben die Einstellungen und Registrierung erhalten. Die Erlaubnis zur Installation aus dieser Quelle kann erforderlich sein; Play Protect sollte aktiviert bleiben. Prüfe danach, ob die Überwachung aktiv ist.
+
+Neue Designvorschauen für die Update-Funktion und den animierten Sperrbildschirm (keine Geräte-Screenshots):
+
+| Update-Hinweis und Details | Sperrbildschirm |
+|---|---|
+| ![Update-Design](docs/screenshots/geocheck-v302-updates.png) | ![Sperrbildschirm-Design](docs/screenshots/geocheck-v302-sperrbildschirm.png) |
 
 ### Datenpunkte, Historie und Visualisierung
 
@@ -110,7 +131,7 @@ Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbi
 
 ## 5. Umstieg von V2 auf V3
 
-1. Adapter und Bewohnerbestand sichern. Adapter V0.2.4 aktualisieren. **Achtung: ab diesem Update sind alle alten persönlichen Telegram-Registrierungen sofort deaktiviert.**
+1. Adapter und Bewohnerbestand sichern. Adapter V0.2.6 aktualisieren. **Achtung: ab diesem Update sind alle alten persönlichen Telegram-Registrierungen sofort deaktiviert.**
 2. Alte Bewohner werden im Adapter als **V3-Neuregistrierung erforderlich** angezeigt (bereits widerrufene oder abgelaufene Einträge bleiben deaktiviert). Ihre bisherigen Namen, Datenpunkte, Bilder und vorhandene 48-h-Historie bleiben erhalten; ihr Anwesenheitsstatus wird UNKNOWN.
 3. Für jeden alten Bewohner **Neue Einladung** auswählen, einen Sendebot nach Abschnitt 2 erstellen und den persönlichen QR-Code anzeigen. Bereits freigegebene V3-Bewohner benötigen keine neue Einladung.
 4. Die dauerhaft signierte V3-APK über der installierten App aktualisieren; nicht deinstallieren. Gleichbleibende Anwendungs-ID und derselbe bisherige Signaturschlüssel sind Voraussetzung.
@@ -121,7 +142,7 @@ Ein erneuter Verbindungsaufbau verwendet den vorhandenen Sendebot-Token. Die alt
 
 ## 6. Hilfe bei Problemen
 
-- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V0.2.4 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
+- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V0.2.6 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
 - **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem GeoCheck-QR fortfahren.
 - **Sendebot nicht erkannt:** Einstellungen testen, vorgeschlagenen Namen und Administrator-ID prüfen, ggf. den separaten Sendebot-Token im Adapter manuell zuordnen.
 - **V3-Neuregistrierung erforderlich:** Alter Bewohner ist deaktiviert. Neue Einladung und V3-QR-Code aus dem Adapter verwenden.
@@ -140,7 +161,9 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 
 | Android-App | IoBroker-Anbindung | Änderungen für Anwender |
 | --- | --- | --- |
-| **V3.0.0** | **GeoCheck-Adapter V0.2.4 empfohlen** | Persönlicher Sendebot statt Telegram-Benutzersitzung, QR-Einrichtung ohne API-ID, API-Hash, Telefonnummer oder Code; ab Adapter V0.2.1 Bot-Erstellungs-QR, ab V0.2.2 ausschließlich V3; ab Adapter V0.2.3 direkte Sendebot-Erstellung im Administrator-Chat; V0.2.4 korrigiert die Empfangsanzeige und ergänzt /id (keine neue APK nötig). |
+| **V3.0.2** | **GeoCheck-Adapter V0.2.6 empfohlen** | Drei-Tage-Updateprüfung, manuelle Prüfung, Versionshinweise, überspringbare Update-Hinweise, überarbeitetes Menü und animierter Sperrbildschirm. |
+| V3.0.1 | **GeoCheck-Adapter V0.2.5 empfohlen** | Ganzzahlige Radien, Mindestheimradius 50 m bei eingerichtetem Heim-WLAN / 100 m bei Nur GPS, Feldfehler und fließende GPS-Übergänge mit Hysterese. |
+| V3.0.0 | GeoCheck-Adapter V0.2.4 | Persönlicher Sendebot statt Telegram-Benutzersitzung, QR-Einrichtung ohne API-ID, API-Hash, Telefonnummer oder Code; ab Adapter V0.2.1 Bot-Erstellungs-QR, ab V0.2.2 ausschließlich V3; ab Adapter V0.2.3 direkte Sendebot-Erstellung im Administrator-Chat; V0.2.4 korrigiert die Empfangsanzeige und ergänzt /id (keine neue APK nötig). |
 | V2.0.5 | GeoCheck-Adapter V0.1.8 | 26 Avatare, übersichtliche Profilbildauswahl, Kamera und Galerie mit rundem Bildausschnitt, zusätzliche Diagnose der aktuellen Telegram-Sitzung. |
 | V2.0.4 | GeoCheck-Adapter V0.1.8 empfohlen | Aktive WLAN-Suche, gezielte Berechtigungsabfrage, klare Hinweise bei fehlenden Freigaben, WLAN- und Standortdiensten; keine Hintergrundscans. |
 | V2.0.3 | GeoCheck-Adapter V0.1.7 empfohlen | Einheitlicher App-Name GeoCheck, vollständige bebilderte Anwenderanleitung, hervorgehobener Sicherheitshinweis. |
@@ -156,7 +179,7 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 | V1.2.x und älter | Frühere PresenceCheck-Scripts | Frühe Testversionen, Standortstatus über Telegram und schrittweiser Ausbau. Nicht V2-kompatibel. |
 
 
-V3 benötigt den GeoCheck-Adapter der V0.2-Reihe; für Neuinstallationen wird V0.2.4 empfohlen. Die Einträge zur V1- und V2-Historie sind rein informativ und beschreiben keine aktuelle Kompatibilität. V3.0.0 ist eine Testversion. Prüfe Standortüberwachung und Nachrichtenempfang auf deinen Geräten in der eigenen Installation.
+V3 benötigt den GeoCheck-Adapter der V0.2-Reihe; für QR-Einladungen mit Heimradien unter 100 m wird App V3.0.1 benötigt. Bestehende V3-Registrierungen bleiben kompatibel; für Neuinstallationen wird V0.2.6 empfohlen. Die Einträge zur V1- und V2-Historie sind rein informativ und beschreiben keine aktuelle Kompatibilität. V3.0.2 setzt die bestehende V3-Registrierung fort. Prüfe Standortüberwachung und Nachrichtenempfang auf deinen Geräten in der eigenen Installation.
 
 ---
 
