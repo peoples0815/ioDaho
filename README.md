@@ -1,6 +1,6 @@
 # GeoCheck
 
-**Dein Standort. Dein Smart Home.** · Android V3.0.0 · empfohlen: ioBroker-Adapter V0.2.2 · Entwickler: peoples0815
+**Dein Standort. Dein Smart Home.** · Android V3.0.0 · empfohlen: ioBroker-Adapter V0.2.3 · Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** GeoCheck ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
@@ -25,7 +25,7 @@ Ab V3.0.0 läuft der Versand über die Telegram Bot API. Jedes Smartphone hat ei
 
 - Android 8 oder neuer (mit Google Play-Diensten für die Standortermittlung).
 - Internetzugang auf Smartphone und ioBroker, Standortberechtigung, bei Heim-WLAN genaue Standortfreigabe und gegebenenfalls Berechtigung für Geräte in der Nähe.
-- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **GeoCheck-Adapter V0.2.2** (empfohlen, ausschließlich V3).
+- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **GeoCheck-Adapter V0.2.3** (empfohlen, ausschließlich V3).
 - Ein eigener Telegram-Empfangsbot, dessen Token nur im Adapter gespeichert wird. Nicht gleichzeitig mit einem anderen Adapter oder Webhook verwenden.
 - Bewohner müssen über die Standortauswertung und den Zweck informiert sein.
 
@@ -34,7 +34,7 @@ Ab V3.0.0 läuft der Versand über die Telegram Bot API. Jedes Smartphone hat ei
 1. Im Telegram-Konto des Administrators [@BotFather](https://t.me/BotFather) öffnen und `/newbot` eingeben.
 2. Anzeigename und freien Benutzernamen vergeben, der auf `bot` endet. Bestehende GeoCheck-Empfangsbots können weiterverwendet werden.
 3. Bot-Token kopieren und ausschließlich in ioBroker eintragen. Niemals in GitHub, Nachrichten oder Screenshots veröffentlichen.
-4. GeoCheck-Adapter installieren bzw. aktualisieren, unter **Instanzen → geocheck.0 → Einstellungen** den Token eintragen. Optional die numerische Telegram-ID des Administrators hinterlegen.
+4. GeoCheck-Adapter installieren bzw. aktualisieren, unter **Instanzen → geocheck.0 → Einstellungen** den Token eintragen. Die eigene numerische Telegram-ID des Administrators hinterlegen und den Empfangsbot in Telegram einmal mit **Start** öffnen. Ohne ID bleibt die QR-Alternative.
 5. Heimatposition in den allgemeinen ioBroker-Systemeinstellungen hinterlegen. Entfernungsradien und optional Heim-WLAN-SSIDs im Adapter konfigurieren.
 6. Speichern und Adapter starten. **Gespeicherte Einstellungen testen** wählen. Der Adapter aktiviert Bot-zu-Bot-Kommunikation und Bot-Verwaltung über die offizielle Bot API.
 
@@ -45,25 +45,25 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 ### Schritt A: Sendebot erstellen (Administrator)
 
 1. Im Adapter den Tab **Bewohner** öffnen, **Bewohner hinzufügen** anklicken, Namen eingeben und **Sendebot vorbereiten** wählen. Bereits deaktivierte Altbewohner erhalten stattdessen über **Neue Einladung** ihren V3-Sendebot.
-2. Der Dialog **Sendebot erstellen** zeigt einen QR-Code für den Telegram-Erstellungslink. Mit der **normalen Kamera des Administrator-Smartphones** scannen und den Link in der aktuellen Telegram-App öffnen. Noch nicht mit GeoCheck scannen.
-3. Erstellung im eigenen Telegram-Konto bestätigen. Den vorgeschlagenen Bot-Benutzernamen nicht ändern.
-4. Der Adapter prüft während des offenen Dialogs alle fünf Sekunden den Status. Sobald **Sendebot erkannt!** erscheint, ist die Übernahme abgeschlossen. Den erzeugten Token übernimmt der Adapter automatisch; er muss nicht abgeschrieben werden.
-5. Alternativ **Telegram öffnen** oder **Link kopieren** verwenden. Den kopierten Link in Telegram unter **Gespeicherte Nachrichten** einfügen, an sich selbst senden und aufrufen. Wenn der Telegram-Dialog lange lädt, den Status im Adapter kontrollieren. Ist der Sendebot dort bereits erkannt, nicht noch einmal erstellen.
+2. Bei hinterlegter Administrator-ID erscheint im privaten Telegram-Chat des Empfangsbots eine Schaltfläche **Sendebot erstellen – Name**. Anklicken und die Erstellung in Telegram bestätigen. Den vorgeschlagenen Bot-Benutzernamen nicht ändern.
+3. Der Adapter übernimmt den Sendebot-Token automatisch. Während des geöffneten Dialogs wird der Fortschritt alle fünf Sekunden aktualisiert. Ist die Übernahme abgeschlossen, erscheint die Einrichtungs-QR-Freigabe im Adapter und eine Telegram-Bestätigung.
+4. Bei fehlender Zustellung: Telegram-ID prüfen, im Empfangsbot Start drücken und nach mindestens 30 Sekunden erneut senden. Unter **Alternative: QR-Code / Link** steht der bisherige Weg zur Verfügung: mit der normalen Kamera des Administrator-Smartphones scannen bzw. Link in Telegram öffnen.
+5. Bei fehlgeschlagener Übernahme eines bereits erkannten Bots **Übernahme erneut versuchen** wählen, statt einen neuen Bot zu erstellen. Wie schnell Telegram den eigenen Erstellungsdialog lädt, kann der Adapter nicht beeinflussen.
 
 ### Schritt B: Einrichtungs-QR anzeigen (Administrator)
 
 1. Nach der erfolgreichen Bot-Erstellung **GeoCheck-QR anzeigen** im Dialog wählen. Alternativ über das Drei-Punkte-Menü des Bewohners **QR anzeigen** wählen.
-2. Diesen zweiten, persönlichen QR-Code direkt dem vorgesehenen Bewohner zeigen. Er enthält den Sendebot-Token, die individuellen Verschlüsselungsdaten und die Haushaltseinstellungen. Die Einladung ist 15 Minuten gültig und nur einmal zur Registrierung verwendbar.
+2. Diesen persönlichen QR-Code direkt dem vorgesehenen Bewohner zeigen. Er enthält den Sendebot-Token, die individuellen Verschlüsselungsdaten und die Haushaltseinstellungen. Die Einladung ist 15 Minuten gültig und nur einmal zur Registrierung verwendbar.
 3. Falls die verwaltete Bot-Erstellung nicht klappt: in BotFather einen separaten Sendebot anlegen und über **Sendebot-Token zuordnen** diesem Bewohner zuweisen. Nicht den Empfangsbot-Token verwenden.
 
 > [!IMPORTANT]
-> **Zwei unterschiedliche QR-Codes:** Der erste QR-Code dient nur zur Bot-Erstellung durch den Administrator in Telegram. Der zweite QR-Code dient zur persönlichen GeoCheck-Einrichtung auf dem Smartphone des Bewohners. Beide nicht veröffentlichen; besonders der zweite enthält vertrauliche Zugangsdaten.
+> **Normalerweise nur ein QR-Code:** Der Administrator erstellt den Bot direkt im Telegram-Chat. Der persönliche GeoCheck-QR wird anschließend in der App des Bewohners gescannt. Nur wenn die QR-/Link-Alternative zur Bot-Erstellung benutzt wird, gibt es zwei unterschiedliche QR-Codes. Beide nicht veröffentlichen; der persönliche QR enthält vertrauliche Zugangsdaten.
 
 ## 3. App auf dem Smartphone einrichten
 
 1. Die aktuelle signierte GeoCheck-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/GeoCheck/releases)). Die APK installieren bzw. bei einer bestehenden, gleich signierten Installation als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
 2. Einführung lesen, Sicherheitshinweis bestätigen. Profilbild auswählen: einer von 26 Avataren, Kamera oder Galerie. Bei einem Update kann das bestehende Profilbild weiterverwendet werden.
-3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den zweiten, persönlichen V3-Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
+3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den persönlichen V3-Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
 4. Heimatposition und Entfernungsradien kontrollieren. Die abgeleitete Adresse dient nur der Orientierung. Bei Bedarf Berechtigung für GPS erteilen.
 5. Heim-WLAN auswählen, die aus dem QR-Code übernommenen Netzwerke prüfen oder **Nur GPS** auswählen. Die Verschlüsselungsdaten werden bereits aus der Einladung übernommen.
 6. Benachrichtigungs- und Standortberechtigungen erteilen sowie zulässige Hintergrundaktivität prüfen. Bei restriktiven Akku-Einstellungen kann die Erkennung unzuverlässig werden.
@@ -110,7 +110,7 @@ Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbi
 
 ## 5. Umstieg von V2 auf V3
 
-1. Adapter und Bewohnerbestand sichern. Adapter V0.2.2 aktualisieren. **Achtung: ab diesem Update sind alle alten persönlichen Telegram-Registrierungen sofort deaktiviert.**
+1. Adapter und Bewohnerbestand sichern. Adapter V0.2.3 aktualisieren. **Achtung: ab diesem Update sind alle alten persönlichen Telegram-Registrierungen sofort deaktiviert.**
 2. Alte Bewohner werden im Adapter als **V3-Neuregistrierung erforderlich** angezeigt (bereits widerrufene oder abgelaufene Einträge bleiben deaktiviert). Ihre bisherigen Namen, Datenpunkte, Bilder und vorhandene 48-h-Historie bleiben erhalten; ihr Anwesenheitsstatus wird UNKNOWN.
 3. Für jeden alten Bewohner **Neue Einladung** auswählen, einen Sendebot nach Abschnitt 2 erstellen und den persönlichen QR-Code anzeigen. Bereits freigegebene V3-Bewohner benötigen keine neue Einladung.
 4. Die dauerhaft signierte V3-APK über der installierten App aktualisieren; nicht deinstallieren. Gleichbleibende Anwendungs-ID und derselbe bisherige Signaturschlüssel sind Voraussetzung.
@@ -121,7 +121,7 @@ Ein erneuter Verbindungsaufbau verwendet den vorhandenen Sendebot-Token. Die alt
 
 ## 6. Hilfe bei Problemen
 
-- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V0.2.2 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
+- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V0.2.3 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
 - **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem GeoCheck-QR fortfahren.
 - **Sendebot nicht erkannt:** Einstellungen testen, vorgeschlagenen Namen und Administrator-ID prüfen, ggf. den separaten Sendebot-Token im Adapter manuell zuordnen.
 - **V3-Neuregistrierung erforderlich:** Alter Bewohner ist deaktiviert. Neue Einladung und V3-QR-Code aus dem Adapter verwenden.
@@ -140,7 +140,7 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 
 | Android-App | IoBroker-Anbindung | Änderungen für Anwender |
 | --- | --- | --- |
-| **V3.0.0** | **GeoCheck-Adapter V0.2.2 empfohlen** | Persönlicher Sendebot statt Telegram-Benutzersitzung, QR-Einrichtung ohne API-ID, API-Hash, Telefonnummer oder Code; ab Adapter V0.2.1 Bot-Erstellungs-QR, ab V0.2.2 ausschließlich V3. |
+| **V3.0.0** | **GeoCheck-Adapter V0.2.3 empfohlen** | Persönlicher Sendebot statt Telegram-Benutzersitzung, QR-Einrichtung ohne API-ID, API-Hash, Telefonnummer oder Code; ab Adapter V0.2.1 Bot-Erstellungs-QR, ab V0.2.2 ausschließlich V3; Adapter V0.2.3 erstellt Sendebots direkt im Administrator-Chat (keine neue APK nötig). |
 | V2.0.5 | GeoCheck-Adapter V0.1.8 | 26 Avatare, übersichtliche Profilbildauswahl, Kamera und Galerie mit rundem Bildausschnitt, zusätzliche Diagnose der aktuellen Telegram-Sitzung. |
 | V2.0.4 | GeoCheck-Adapter V0.1.8 empfohlen | Aktive WLAN-Suche, gezielte Berechtigungsabfrage, klare Hinweise bei fehlenden Freigaben, WLAN- und Standortdiensten; keine Hintergrundscans. |
 | V2.0.3 | GeoCheck-Adapter V0.1.7 empfohlen | Einheitlicher App-Name GeoCheck, vollständige bebilderte Anwenderanleitung, hervorgehobener Sicherheitshinweis. |
@@ -156,7 +156,7 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 | V1.2.x und älter | Frühere PresenceCheck-Scripts | Frühe Testversionen, Standortstatus über Telegram und schrittweiser Ausbau. Nicht V2-kompatibel. |
 
 
-V3 benötigt den GeoCheck-Adapter der V0.2-Reihe; für Neuinstallationen wird V0.2.2 empfohlen. Die Einträge zur V1- und V2-Historie sind rein informativ und beschreiben keine aktuelle Kompatibilität. V3.0.0 ist eine Testversion. Prüfe Standortüberwachung und Nachrichtenempfang auf deinen Geräten in der eigenen Installation.
+V3 benötigt den GeoCheck-Adapter der V0.2-Reihe; für Neuinstallationen wird V0.2.3 empfohlen. Die Einträge zur V1- und V2-Historie sind rein informativ und beschreiben keine aktuelle Kompatibilität. V3.0.0 ist eine Testversion. Prüfe Standortüberwachung und Nachrichtenempfang auf deinen Geräten in der eigenen Installation.
 
 ---
 
