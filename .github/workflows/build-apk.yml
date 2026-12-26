@@ -1,14 +1,21 @@
-name: GeoCheck APK
+name: ioDaho APK
 on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Geprüfte APK als öffentliches GitHub-Release veröffentlichen"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.project.outputs.version }}
     steps:
       - name: Signatur-Konfiguration prüfen
         shell: bash
@@ -36,21 +43,22 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Neuestes Android-Projekt auswählen und prüfen
+        id: project
         shell: bash
         run: |
           python3 - <<'PY'
           import hashlib, os, re, sys, zipfile
           from pathlib import Path
           archives = []
-          for p in Path('.').glob('GeoCheck-Android-V*.zip'):
-              m = re.fullmatch(r'GeoCheck-Android-V(\d+)\.(\d+)\.(\d+)\.zip', p.name)
+          for p in Path('.').glob('ioDaho-Android-V*.zip'):
+              m = re.fullmatch(r'ioDaho-Android-V(\d+)\.(\d+)\.(\d+)\.zip', p.name)
               if m:
                   archives.append((tuple(map(int, m.groups())), p))
           def fail(message):
               print('::error::' + message)
               sys.exit(1)
           if not archives:
-              fail('Keine GeoCheck-Android-Vx.y.z.zip im Hauptverzeichnis gefunden. Nicht das äußere GitHub-Paket hochladen oder umbenennen.')
+              fail('Keine ioDaho-Android-Vx.y.z.zip im Hauptverzeichnis gefunden. Nicht das äußere GitHub-Paket hochladen oder umbenennen.')
           version_tuple, archive = max(archives)
           version = '.'.join(map(str, version_tuple))
           print('Android-Quellcode:', archive.name)
@@ -68,13 +76,13 @@ jobs:
               app_match = re.search(r'applicationId\s*[=]?\s*[\'"]([^\'"]+)[\'"]', gradle)
               if not version_match or version_match.group(1) != version:
                   fail(f'Version im Dateinamen ({version}) und app/build.gradle stimmen nicht überein.')
-              if not code_match or int(code_match.group(1)) < 36:
-                  fail('Ungültiger versionCode: Für die bestehende GeoCheck-App muss er mindestens 36 sein und für neue Versionen steigen.')
+              if not code_match or int(code_match.group(1)) < 39:
+                  fail('Ungültiger versionCode: Für die bestehende ioDaho-App muss er mindestens 39 sein und für neue Versionen steigen.')
               if not app_match or app_match.group(1) != 'de.presencecheck.v2':
                   fail('applicationId wurde geändert. Ein Update der bisherigen App wäre damit nicht möglich.')
               if 'GEOCHECK-CONFIG3' not in z.read(required[4]).decode() or 'GEOCHECK2' not in z.read(required[5]).decode():
-                  fail('Das erwartete GeoCheck-Protokoll wurde nicht gefunden.')
-              out = Path(os.environ['GITHUB_WORKSPACE']) / 'geocheck-build'
+                  fail('Das erwartete ioDaho-Protokoll wurde nicht gefunden.')
+              out = Path(os.environ['GITHUB_WORKSPACE']) / 'iodaho-build'
               out.mkdir(exist_ok=True)
               for entry in z.infolist():
                   if not (out / entry.filename).resolve().is_relative_to(out.resolve()):
@@ -82,7 +90,9 @@ jobs:
               z.extractall(out)
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               f.write(f'GEO_VERSION={version}\nGEO_VERSION_CODE={code_match.group(1)}\n')
-          print(f'Quellcode geprüft: GeoCheck {version}, versionCode {code_match.group(1)}, de.presencecheck.v2')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'version={version}\n')
+          print(f'Quellcode geprüft: ioDaho {version}, versionCode {code_match.group(1)}, de.presencecheck.v2')
           PY
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v6
@@ -97,7 +107,7 @@ jobs:
       - name: Release-APK kompilieren
         shell: bash
         run: |
-          cd "$GITHUB_WORKSPACE/geocheck-build"
+          cd "$GITHUB_WORKSPACE/iodaho-build"
           gradle --no-daemon testDebugUnitTest assembleRelease
           test -f app/build/outputs/apk/release/app-release-unsigned.apk || {
             echo "::error::Die erwartete unsignierte Release-APK wurde nicht erzeugt."
@@ -126,9 +136,9 @@ jobs:
             exit 1
           }
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          input="$GITHUB_WORKSPACE/geocheck-build/app/build/outputs/apk/release/app-release-unsigned.apk"
+          input="$GITHUB_WORKSPACE/iodaho-build/app/build/outputs/apk/release/app-release-unsigned.apk"
           mkdir -p dist
-          apk="dist/GeoCheck-V${GEO_VERSION}.apk"
+          apk="dist/ioDaho-V${GEO_VERSION}.apk"
           "$tools/zipalign" -P 16 -f 4 "$input" "$work/aligned.apk"
           "$tools/apksigner" sign --ks "$work/geocheck.p12" --ks-type PKCS12 \
             --ks-key-alias geocheck --ks-pass env:GEO_SIGNING_PASSWORD \
@@ -149,7 +159,65 @@ jobs:
       - name: APK hochladen
         uses: actions/upload-artifact@v6
         with:
-          name: GeoCheck-APK-V${{ env.GEO_VERSION }}
-          path: dist/GeoCheck-V${{ env.GEO_VERSION }}.apk
+          name: ioDaho-APK-V${{ env.GEO_VERSION }}
+          path: dist/ioDaho-V${{ env.GEO_VERSION }}.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Versionshinweise für Veröffentlichung hochladen
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        uses: actions/upload-artifact@v6
+        with:
+          name: ioDaho-Release-Notes-V${{ env.GEO_VERSION }}
+          path: iodaho-build/RELEASE_NOTES.md
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: iodaho-apk-release
+      cancel-in-progress: false
+    steps:
+      - name: Geprüfte APK übernehmen
+        uses: actions/download-artifact@v5
+        with:
+          name: ioDaho-APK-V${{ needs.build.outputs.version }}
+          path: release
+      - name: Versionshinweise übernehmen
+        uses: actions/download-artifact@v5
+        with:
+          name: ioDaho-Release-Notes-V${{ needs.build.outputs.version }}
+          path: release-notes
+      - name: APK als neueste Version veröffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEO_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$GEO_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f "release/ioDaho-V${GEO_VERSION}.apk"
+          mv "release/ioDaho-V${GEO_VERSION}.apk" release/ioDaho.apk
+          # Never replace an already published release or mark an older version latest.
+          releases="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp)"
+          RELEASES="$releases" python3 - <<'PY'
+          import json, os, re, sys
+          current = tuple(map(int, os.environ['GEO_VERSION'].split('.')))
+          for page in json.loads(os.environ['RELEASES']):
+              for release in page:
+                  if release.get('draft') or release.get('prerelease'):
+                      continue
+                  match = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)', release['tag_name'])
+                  if match and tuple(map(int, match.groups())) >= current:
+                      sys.exit('Diese oder eine neuere Version wurde bereits veröffentlicht. Kein Überschreiben.')
+          PY
+          title="ioDaho V${GEO_VERSION}"
+          if [[ "$GEO_VERSION" == "1.0.0" ]]; then title="$title – First Release"; fi
+          gh release create "v${GEO_VERSION}" release/ioDaho.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$title" --notes-file release-notes/RELEASE_NOTES.md --latest
