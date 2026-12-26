@@ -1,8 +1,14 @@
-<h1><img src="./iodaho-logo.png" width="48" height="48" alt="ioDaho-Logo" align="middle" /> ioDaho</h1>
+<h1><img src="./iodaho-logo.png" width="48" height="48" alt="ioDaho-Logo" align="middle" /> ioDaho <br/> Android - App</h1>
 
 **Anwesenheitserkennung für dein smartes „Dahoam“**
 
-**Android V1.0.0** · ioBroker-Adapter V1.0.x · Entwickler: peoples0815
+![Android](https://img.shields.io/badge/Android-1.0.0-3579b5)
+![Adapter](https://img.shields.io/badge/Adapter-1.0.1-3579b5)
+![Installationen](https://iobroker.live/badges/iodaho-installed.svg)
+![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35)
+![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)
+
+Entwickler: peoples0815
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** ioDaho ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
