@@ -1,0 +1,16 @@
+ioDaho – additional permission under GNU GPL version 3, section 7
+Copyright © 2026 peoples0815
+
+As an additional permission, the copyright holder of the ioDaho-owned code
+permits that code to be combined with the Google Play services Android client
+libraries (com.google.android.gms, including the location SDK and required
+client-library dependencies) and permits distribution of the resulting
+combination, provided the terms applicable to each third-party component are
+respected. The Corresponding Source of the ioDaho-covered portions must still
+be made available in accordance with GPL version 3. This permission does not
+grant any rights in Google or other third-party code and does not change those
+components' licensing terms.
+
+This additional permission may be removed from a modified version as permitted
+by section 7 of the GPL. It applies only to portions for which the copyright
+holder has authority to grant it.

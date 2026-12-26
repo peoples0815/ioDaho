@@ -1,42 +1,40 @@
-# GeoCheck
+# ioDaho
 
-**Dein Standort. Dein Smart Home.** 
-
-· Android V3.0.2 · empfohlen: ioBroker-Adapter V0.2.6 · Entwickler: peoples0815
+**Anwesenheitserkennung für dein smartes „Dahoam“** · Android V1.0.0 · ioBroker-Adapter V1.0.0 · Entwickler: peoples0815
 
 > [!WARNING]
-> **Nur für Komfortautomationen!** GeoCheck ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
+> **Nur für Komfortautomationen!** ioDaho ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
 
-## Was ist GeoCheck?
+## Was ist ioDaho?
 
-GeoCheck ermittelt auf dem Smartphone, ob sich ein Bewohner zu Hause, in der Nähe, auf dem Heimweg oder außerhalb der konfigurierten Zonen befindet. GPS und optional Heim-WLAN werden lokal ausgewertet. Für die Anwesenheit werden nur Status, Zeit und Erkennungsquelle verschlüsselt an ioBroker übertragen – keine laufenden GPS-Koordinaten. Ein kleines Profilbild wird ebenfalls verschlüsselt synchronisiert.
+ioDaho ermittelt auf dem Smartphone, ob sich ein Bewohner zu Hause, in der Nähe, auf dem Heimweg oder außerhalb der konfigurierten Zonen befindet. GPS und optional Heim-WLAN werden lokal ausgewertet. Für die Anwesenheit werden nur Status, Zeit und Erkennungsquelle verschlüsselt an ioBroker übertragen – keine laufenden GPS-Koordinaten. Ein kleines Profilbild wird ebenfalls verschlüsselt synchronisiert.
 
-Ab V3.0.0 läuft der Versand über die Telegram Bot API. Jedes Smartphone hat einen eigenen Sendebot; der Haushalt hat einen Empfangsbot. Der Empfangsbot wird ausschließlich vom GeoCheck-Adapter abgefragt. Für die App wird **kein persönliches Telegram-Konto**, keine Telegram-App auf dem Smartphone und kein Telegram-Anmeldecode benötigt. Der Administrator benötigt für die Bot-Erstellung ein nach den Telegram-Regeln zulässiges Konto. Kein MQTT, kein öffentlicher ioBroker-Port, kein zusätzlicher Telegram-Adapter.
+Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigenen Sendebot; der Haushalt hat einen Empfangsbot. Der Empfangsbot wird ausschließlich vom ioDaho-Adapter abgefragt. Für die App wird **kein persönliches Telegram-Konto**, keine Telegram-App auf dem Smartphone und kein Telegram-Anmeldecode benötigt. Der Administrator benötigt für die Bot-Erstellung ein nach den Telegram-Regeln zulässiges Konto. Kein MQTT, kein öffentlicher ioBroker-Port, kein zusätzlicher Telegram-Adapter.
 
 ## Voraussetzungen
 
 > [!IMPORTANT]
-> **Breaking Change:** GeoCheck V3 ist eine neue Anbindungsgeneration. Ab Adapter V0.2.2 werden keine alten V1-/V2-Nachrichten oder persönlichen Telegram-Benutzersitzungen mehr akzeptiert. Eine bereits eingerichtete V3-App muss beim Adapter-Update nicht erneut registriert werden. Noch nicht umgestellte Bewohner erhalten den Status UNKNOWN, bis sie einen eigenen V3-Sendebot eingerichtet haben.
+> **Kompatibilität:** ioDaho verwendet ausschließlich persönliche Sendebots. Alte persönliche Telegram-Benutzersitzungen und frühere Script-Nachrichten werden nicht unterstützt. Bestehende freigegebene Sendebot-Registrierungen aus GeoCheck können beim Umstieg übernommen werden (siehe Abschnitt 5).
 
 | Voraussetzung | Administrator | Bewohner |
 |---|---|---|
 | Telegram-Konto und aktuelle Telegram-App zur Bot-Erstellung | Ja | Nein |
-| API-ID, API-Hash, Telefonnummer oder Telegram-Anmeldecode in GeoCheck | Nein | Nein |
+| API-ID, API-Hash, Telefonnummer oder Telegram-Anmeldecode in ioDaho | Nein | Nein |
 | Persönlicher Sendebot, verwaltet durch den Adapter | Richtet ihn ein | Wird per QR-Code übernommen |
-| GeoCheck-App V3.0.2 | Falls selbst Bewohner | Ja |
+| ioDaho-App V1.0.0 | Falls selbst Bewohner | Ja |
 
 - Android 8 oder neuer (mit Google Play-Diensten für die Standortermittlung).
 - Internetzugang auf Smartphone und ioBroker, Standortberechtigung, bei Heim-WLAN genaue Standortfreigabe und gegebenenfalls Berechtigung für Geräte in der Nähe.
-- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **GeoCheck-Adapter V0.2.6** (empfohlen, ausschließlich V3).
+- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **ioDaho-Adapter V1.0.0**.
 - Ein eigener Telegram-Empfangsbot, dessen Token nur im Adapter gespeichert wird. Nicht gleichzeitig mit einem anderen Adapter oder Webhook verwenden.
 - Bewohner müssen über die Standortauswertung und den Zweck informiert sein.
 
 ## 1. Empfangsbot einmalig einrichten
 
 1. Im Telegram-Konto des Administrators [@BotFather](https://t.me/BotFather) öffnen und `/newbot` eingeben.
-2. Anzeigename und freien Benutzernamen vergeben, der auf `bot` endet. Bestehende GeoCheck-Empfangsbots können weiterverwendet werden.
+2. Anzeigename und freien Benutzernamen vergeben, der auf `bot` endet. Bestehende ioDaho-Empfangsbots können weiterverwendet werden.
 3. Bot-Token kopieren und ausschließlich in ioBroker eintragen. Niemals in GitHub, Nachrichten oder Screenshots veröffentlichen.
-4. GeoCheck-Adapter installieren bzw. aktualisieren, unter **Instanzen → geocheck.0 → Einstellungen** den Token eintragen. Empfangsbot in Telegram einmal mit **Start** öffnen und `/id` senden. Die zurückgemeldete eigene Telegram-ID des Administrators in ioBroker eintragen. Ohne ID bleibt die QR-Alternative.
+4. [ioDaho-Adapter](https://github.com/peoples0815/ioBroker.iodaho) installieren bzw. aktualisieren, unter **Instanzen → iodaho.0 → Einstellungen** den Token eintragen. Empfangsbot in Telegram einmal mit **Start** öffnen und `/id` senden. Die zurückgemeldete eigene Telegram-ID des Administrators in ioBroker eintragen. Ohne ID bleibt die QR-Alternative.
 5. Heimatposition in den allgemeinen ioBroker-Systemeinstellungen hinterlegen. Entfernungsradien und optional Heim-WLAN-SSIDs im Adapter konfigurieren.
 6. Speichern und Adapter starten. **Gespeicherte Einstellungen testen** wählen. Der Adapter aktiviert Bot-zu-Bot-Kommunikation und Bot-Verwaltung über die offizielle Bot API.
 
@@ -46,7 +44,7 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 
 ### Schritt A: Sendebot erstellen (Administrator)
 
-1. Im Adapter den Tab **Bewohner** öffnen, **Bewohner hinzufügen** anklicken, Namen eingeben und **Sendebot vorbereiten** wählen. Bereits deaktivierte Altbewohner erhalten stattdessen über **Neue Einladung** ihren V3-Sendebot.
+1. Im Adapter den Tab **Bewohner** öffnen, **Bewohner hinzufügen** anklicken, Namen eingeben und **Sendebot vorbereiten** wählen. Bereits deaktivierte Altbewohner erhalten stattdessen über **Neue Einladung** ihren persönlichen Sendebot.
 2. Bei hinterlegter Administrator-ID erscheint im privaten Telegram-Chat des Empfangsbots eine Schaltfläche **Sendebot erstellen – Name**. Anklicken und die Erstellung in Telegram bestätigen. Den vorgeschlagenen Bot-Benutzernamen nicht ändern.
 3. Der Adapter übernimmt den Sendebot-Token automatisch. Während des geöffneten Dialogs wird der Fortschritt alle fünf Sekunden aktualisiert. Ist die Übernahme abgeschlossen, erscheint die Einrichtungs-QR-Freigabe im Adapter und eine Telegram-Bestätigung.
 4. Bei fehlender Zustellung: Telegram-ID prüfen, im Empfangsbot Start drücken und nach mindestens 30 Sekunden erneut senden. Unter **Alternative: QR-Code / Link** steht der bisherige Weg zur Verfügung: mit der normalen Kamera des Administrator-Smartphones scannen bzw. Link in Telegram öffnen.
@@ -54,46 +52,52 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 
 ### Schritt B: Einrichtungs-QR anzeigen (Administrator)
 
-1. Nach der erfolgreichen Bot-Erstellung **GeoCheck-QR anzeigen** im Dialog wählen. Alternativ über das Drei-Punkte-Menü des Bewohners **QR anzeigen** wählen.
+1. Nach der erfolgreichen Bot-Erstellung **ioDaho-QR anzeigen** im Dialog wählen. Alternativ über das Drei-Punkte-Menü des Bewohners **QR anzeigen** wählen.
 2. Diesen persönlichen QR-Code direkt dem vorgesehenen Bewohner zeigen. Er enthält den Sendebot-Token, die individuellen Verschlüsselungsdaten und die Haushaltseinstellungen. Die Einladung ist 15 Minuten gültig und nur einmal zur Registrierung verwendbar.
 3. Falls die verwaltete Bot-Erstellung nicht klappt: in BotFather einen separaten Sendebot anlegen und über **Sendebot-Token zuordnen** diesem Bewohner zuweisen. Nicht den Empfangsbot-Token verwenden.
 
 > [!IMPORTANT]
-> **Normalerweise nur ein QR-Code:** Der Administrator erstellt den Bot direkt im Telegram-Chat. Der persönliche GeoCheck-QR wird anschließend in der App des Bewohners gescannt. Nur wenn die QR-/Link-Alternative zur Bot-Erstellung benutzt wird, gibt es zwei unterschiedliche QR-Codes. Beide nicht veröffentlichen; der persönliche QR enthält vertrauliche Zugangsdaten.
+> **Normalerweise nur ein QR-Code:** Der Administrator erstellt den Bot direkt im Telegram-Chat. Der persönliche ioDaho-QR wird anschließend in der App des Bewohners gescannt. Nur wenn die QR-/Link-Alternative zur Bot-Erstellung benutzt wird, gibt es zwei unterschiedliche QR-Codes. Beide nicht veröffentlichen; der persönliche QR enthält vertrauliche Zugangsdaten.
 
 ## 3. App auf dem Smartphone einrichten
 
-1. Die aktuelle signierte GeoCheck-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/GeoCheck/releases)). Die APK installieren bzw. bei einer bestehenden, gleich signierten Installation als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
+1. Die aktuelle signierte ioDaho-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases)). Die APK installieren bzw. bei einer bestehenden, gleich signierten Installation als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
 2. Einführung lesen, Sicherheitshinweis bestätigen. Profilbild auswählen: einer von 26 Avataren, Kamera oder Galerie. Bei einem Update kann das bestehende Profilbild weiterverwendet werden.
-3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den persönlichen V3-Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
+3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den persönlichen Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
 4. Heimatposition und Entfernungsradien kontrollieren. Die abgeleitete Adresse dient nur der Orientierung. Bei Bedarf Berechtigung für GPS erteilen.
 5. Heim-WLAN auswählen, die aus dem QR-Code übernommenen Netzwerke prüfen oder **Nur GPS** auswählen. Die Verschlüsselungsdaten werden bereits aus der Einladung übernommen.
 6. Benachrichtigungs- und Standortberechtigungen erteilen sowie zulässige Hintergrundaktivität prüfen. Bei restriktiven Akku-Einstellungen kann die Erkennung unzuverlässig werden.
 7. **Verbindung testen**. Der Adapter zeigt die neue Anfrage automatisch in der Bewohnerkarte an. Administrator: **Freigeben** wählen, Sendebot-ID kontrollieren und bestätigen. Die App wartet auf die verschlüsselte Rückantwort von ioBroker. Erst nach gültiger Bestätigung ist die Einrichtung abgeschlossen.
 8. **Überwachung starten**. Der Standortdienst läuft im Hintergrund, solange Android dies zulässt.
 
-### Einblicke in die App
+### Einblicke in die App (Designvorschauen)
 
-Die folgenden vorhandenen Designvorschauen zeigen Profilbildauswahl, Überwachung und Einstellungen, wie sie in GeoCheck weiterverwendet werden. Es sind keine neu aufgenommenen V3-Screenshots; ältere Telegram-Anmeldedetails entsprechen nicht mehr dem aktuellen Ablauf.
+Die folgenden vorhandenen Designvorschauen zeigen Profilbildauswahl, Überwachung und Einstellungen, wie sie in ioDaho weiterverwendet werden. Die Bilder stammen aus der Entwicklungsphase unter dem Namen GeoCheck; sie zeigen das unveränderte Design, aber nicht die neue Beschriftung. Ältere Telegram-Anmeldedetails entsprechen nicht mehr dem aktuellen Ablauf.
 
 | Profilbildauswahl | Überwachung | Einstellungen |
 |---|---|---|
 | ![26 Avatare](docs/screenshots/geocheck-v205-profilauswahl.png) | ![Überwachung](docs/screenshots/geocheck-v2-02-ueberwachung.png) | ![Einstellungen](docs/screenshots/geocheck-v2-03-einstellungen.png) |
 
 <details>
-<summary>Frühere Designvorschau des Einrichtungsassistenten (V2, nur zur Orientierung)</summary>
+<summary>Frühere Designvorschau des Einrichtungsassistenten (nur zur Orientierung)</summary>
 
-![Frühere Einrichtung – die persönliche Telegram-Anmeldung ist in V3 entfallen](docs/screenshots/geocheck-v2-01-einrichtung.png)
+![Frühere Einrichtung – die persönliche Telegram-Anmeldung ist entfallen](docs/screenshots/geocheck-v2-01-einrichtung.png)
 
 </details>
 
 ### Entfernungsradien und fließende Übergänge
 
-Im gestoppten Zustand können unter **Entfernungseinstellungen** alle drei Radien in ganzen Metern angepasst werden. Der Heimradius beträgt mindestens 50 m, wenn mindestens ein Heim-WLAN in GeoCheck eingerichtet ist, sonst mindestens 100 m. Die Mindestradien hängen von der Konfiguration ab, nicht davon, ob unterwegs gerade eine WLAN-Verbindung besteht. Wird „Nur GPS“ gewählt, muss ein kleinerer Heimradius korrigiert werden. Ungültige Eingaben werden rot umrandet und direkt unter dem betreffenden Feld erklärt; die Überwachung kann erst mit gültigen, aufsteigenden Radien gestartet werden.
+Im gestoppten Zustand können unter **Entfernungseinstellungen** alle drei Radien in ganzen Metern angepasst werden. Der Heimradius beträgt mindestens 50 m, wenn mindestens ein Heim-WLAN in ioDaho eingerichtet ist, sonst mindestens 100 m. Die Mindestradien hängen von der Konfiguration ab, nicht davon, ob unterwegs gerade eine WLAN-Verbindung besteht. Wird „Nur GPS“ gewählt, muss ein kleinerer Heimradius korrigiert werden. Ungültige Eingaben werden rot umrandet und direkt unter dem betreffenden Feld erklärt; die Überwachung kann erst mit gültigen, aufsteigenden Radien gestartet werden.
 
-GeoCheck verwendet bei verwertbaren GPS-Messungen eine Hysterese an allen drei Radien. Beim ersten Fix gilt der eingegebene Radius; beim Wechsel einer Zone gilt ein kleiner Abstand auf beiden Seiten der Grenze (10 % des Radius, höchstens 50 m, zusätzlich begrenzt bei nah beieinanderliegenden Radien). Bei 50 m Heimradius und den üblichen weiteren Radien gilt beispielsweise: 40 m sind HOME, bei Bewegung nach außen bleibt HOME bis einschließlich 55 m, bei der Rückkehr wird HOME ab 45 m wieder erkannt. Dadurch entsteht durch normales Pendeln an der Grenze kein ständiger Statuswechsel. Fehlende, alte oder nicht ausreichend genaue GPS-Messungen können weiterhin UNKNOWN ergeben; die Erkennung ist keine exakte Ortsbestimmung.
+ioDaho verwendet bei verwertbaren GPS-Messungen eine Hysterese an allen drei Radien. Beim ersten Fix gilt der eingegebene Radius; beim Wechsel einer Zone gilt ein kleiner Abstand auf beiden Seiten der Grenze (10 % des Radius, höchstens 50 m, zusätzlich begrenzt bei nah beieinanderliegenden Radien). Bei 50 m Heimradius und den üblichen weiteren Radien gilt beispielsweise: 40 m sind HOME, bei Bewegung nach außen bleibt HOME bis einschließlich 55 m, bei der Rückkehr wird HOME ab 45 m wieder erkannt. Dadurch entsteht durch normales Pendeln an der Grenze kein ständiger Statuswechsel. Fehlende, alte oder nicht ausreichend genaue GPS-Messungen können weiterhin UNKNOWN ergeben; die Erkennung ist keine exakte Ortsbestimmung.
 
-## 4. GeoCheck im Alltag
+## 4. ioDaho im Alltag
+
+### Anwesenheitsverlauf (48 Stunden)
+
+Im Übersichtsbildschirm lässt sich **Anwesenheitsverlauf · 48 h** wie Heimatposition und Entfernungseinstellungen aufklappen. Standardmäßig ist der Bereich eingeklappt. Geöffnet zeigt ein kompakter farbiger Zeitstrahl die **letzten 48 Stunden** für dieses Smartphone. Zu Hause, in der Nähe, auf dem Heimweg, abwesend und unbekannt sind farblich unterscheidbar. Hellgrau kennzeichnet Zeiträume ohne Aufzeichnung (z. B. bei gestoppter Überwachung oder ausgefallenem Dienst). Die Historie beginnt mit der ersten Auswertung nach Installation oder Update; ältere Adapterdaten werden nicht rückwirkend importiert.
+
+Es werden nur lokale Statuswechsel und ein letzter Auswertungszeitpunkt gespeichert, keine GPS-Koordinaten. Es entstehen keine zusätzlichen Telegram-Nachrichten oder ioBroker-Datenpunkte. Der Verlauf bleibt bei einem Neustart bzw. Update und gleicher Bewohnerzuordnung erhalten. Der Zeitstrahl ist auf 48 Stunden begrenzt. Bei laufender Auswertung werden ältere Einträge entfernt; maximal 2.048 Statuswechsel werden gespeichert. Bei außergewöhnlich vielen Wechseln können ältere Abschnitte fehlen. Die Historie der Bewohnerkarte im Adapter bleibt davon unabhängig.
 
 | Status | Bedeutung |
 |---|---|
@@ -107,14 +111,14 @@ Im Menü ⋮ stehen Diagnose, Benachrichtigungen, Heimnetzwerksuche, Nachrichten
 
 ### Updates der App
 
-GeoCheck prüft bei laufender App oder aktiver Überwachung höchstens alle drei Tage, ob auf [GitHub Releases](https://github.com/peoples0815/GeoCheck/releases/latest) eine neuere offizielle Version mit APK veröffentlicht wurde. Entwürfe und Vorabversionen werden nicht angeboten. Bei einer vollständig beendeten App findet keine eigenständige Hintergrundprüfung statt.
+ioDaho prüft bei laufender App oder aktiver Überwachung höchstens alle drei Tage, ob auf [GitHub Releases](https://github.com/peoples0815/ioDaho/releases/latest) eine neuere offizielle Version mit APK veröffentlicht wurde. Entwürfe und Vorabversionen werden nicht angeboten. Bei einer vollständig beendeten App findet keine eigenständige Hintergrundprüfung statt.
 
 - Ein schmaler Hinweis erscheint oben in der App. Bei erlaubten Android-Benachrichtigungen kann zusätzlich eine Update-Benachrichtigung erscheinen.
 - **Änderungen** klappt die Versionshinweise auf. **Später** unterdrückt weitere automatische Hinweise zu dieser Version.
 - Über **⋮ → Auf Updates prüfen** kannst du jederzeit manuell prüfen, auch nach „Später“.
 - **Herunterladen** öffnet die offizielle APK im Browser. Android übernimmt die Installation nach deiner Bestätigung. Bei gleicher App-ID und unverändertem Signaturschlüssel bleiben die Einstellungen und Registrierung erhalten. Die Erlaubnis zur Installation aus dieser Quelle kann erforderlich sein; Play Protect sollte aktiviert bleiben. Prüfe danach, ob die Überwachung aktiv ist.
 
-Neue Designvorschauen für die Update-Funktion und den animierten Sperrbildschirm (keine Geräte-Screenshots):
+Designvorschauen für die Update-Funktion und den animierten Sperrbildschirm (Entwicklungsstand GeoCheck, keine Geräte-Screenshots):
 
 | Update-Hinweis und Details | Sperrbildschirm |
 |---|---|
@@ -122,37 +126,47 @@ Neue Designvorschauen für die Update-Funktion und den animierten Sperrbildschir
 
 ### Datenpunkte, Historie und Visualisierung
 
-Unter `geocheck.0.residents.<Bewohner>`:
+Unter `iodaho.0.residents.<Bewohner>`:
 - `status` (HOME, NEARBY, RETURNING, AWAY, UNKNOWN)
 - `available` (true nur bei HOME)
 - `last_seen` (Zeit der letzten gültigen Meldung)
 - `source` (GPS, WIFI, BOTH, NONE)
 - `history` (rollierende 48-h-Statushistorie in JSON)
 
-Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbild sowie den Verlauf. Für VIS-1 und VIS-2 kann die GeoCheck-Bewohnerkarte aus den Webkomponenten verwendet werden, sofern die VIS-Version sie unterstützt. Den jeweiligen Historien-Datenpunkt auswählen. Für Details siehe [Adapter](https://github.com/peoples0815/ioBroker.geocheck).
+Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbild sowie den Verlauf. Für VIS-1 und VIS-2 kann die ioDaho-Bewohnerkarte aus den Webkomponenten verwendet werden, sofern die VIS-Version sie unterstützt. Den jeweiligen Historien-Datenpunkt auswählen. Für Details siehe [Adapter](https://github.com/peoples0815/ioBroker.iodaho).
 
-## 5. Umstieg von V2 auf V3
+## 5. Umstieg von GeoCheck zu ioDaho
 
-1. Adapter und Bewohnerbestand sichern. Adapter V0.2.6 aktualisieren. **Achtung: ab diesem Update sind alle alten persönlichen Telegram-Registrierungen sofort deaktiviert.**
-2. Alte Bewohner werden im Adapter als **V3-Neuregistrierung erforderlich** angezeigt (bereits widerrufene oder abgelaufene Einträge bleiben deaktiviert). Ihre bisherigen Namen, Datenpunkte, Bilder und vorhandene 48-h-Historie bleiben erhalten; ihr Anwesenheitsstatus wird UNKNOWN.
-3. Für jeden alten Bewohner **Neue Einladung** auswählen, einen Sendebot nach Abschnitt 2 erstellen und den persönlichen QR-Code anzeigen. Bereits freigegebene V3-Bewohner benötigen keine neue Einladung.
-4. Die dauerhaft signierte V3-APK über der installierten App aktualisieren; nicht deinstallieren. Gleichbleibende Anwendungs-ID und derselbe bisherige Signaturschlüssel sind Voraussetzung.
-5. Neue QR-Einladung scannen und Freigabe erneut abschließen. Lokal gespeicherte Profilbilder und Einstellungen bleiben beim regulären APK-Update erhalten; QR-Haushaltsdaten werden übernommen und müssen ggf. erneut bestätigt werden.
-6. Nach erfolgreicher Umstellung kann die alte GeoCheck-Telegram-Benutzersitzung in Telegram unter Geräte beendet werden. Nicht die offizielle Telegram-App-Sitzung versehentlich abmelden.
+Für Neuinstallationen ist dieser Abschnitt nicht erforderlich.
 
-Ein erneuter Verbindungsaufbau verwendet den vorhandenen Sendebot-Token. Die alte Telegram-Sicherheitsabfrage für persönliche Sitzungen gehört damit nicht mehr zum GeoCheck-Ablauf.
+1. ioBroker inklusive Instanzdaten sichern. Die bisherige GeoCheck-Instanz nicht deinstallieren. Die alte Instanz vollständig deaktivieren und den [neuen ioDaho-Adapter](https://github.com/peoples0815/ioBroker.iodaho) installieren. Die Übernahme wie in dessen Anleitung beschrieben vor dem ersten Start einschalten.
+2. Bestehende Sendebot-Registrierungen bleiben bei erfolgreicher Bestandsübernahme erhalten; es ist keine erneute Freigabe erforderlich. Alte persönliche Telegram-Benutzerregistrierungen werden weiterhin nicht akzeptiert und benötigen eine neue Sendebot-Einladung.
+3. Die erste signierte ioDaho-APK **manuell** aus dem neuen [GitHub-Repository](https://github.com/peoples0815/ioDaho/releases/latest) herunterladen und als Update über GeoCheck installieren. Der alte automatische Updatecheck kennt das neue Repository noch nicht. Die sichtbare Version beginnt bei 1.0.0; der interne Android-Versionscode steigt auf 39. Bei unveränderter App-ID und identischem Signaturschlüssel bleiben Einstellungen, Profilbild und Registrierung erhalten.
+4. Überwachung und Diagnose prüfen. In ioBroker Änderungen der Datenpunktpfade, Aliase, Automationen und VIS-Verknüpfungen berücksichtigen: aus `geocheck.0.residents.<Bewohner>` wird `iodaho.0.residents.<Bewohner>`. Bestehende Datenpunkte werden nicht automatisch umgebogen.
+5. Alte Instanz bis zum erfolgreichen Test deaktiviert behalten. Auf keinen Fall beide Instanzen gleichzeitig mit demselben Empfangsbot betreiben.
 
 ## 6. Hilfe bei Problemen
 
-- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V0.2.6 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
-- **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem GeoCheck-QR fortfahren.
+- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V1.0.0 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
+- **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem ioDaho-QR fortfahren.
 - **Sendebot nicht erkannt:** Einstellungen testen, vorgeschlagenen Namen und Administrator-ID prüfen, ggf. den separaten Sendebot-Token im Adapter manuell zuordnen.
-- **V3-Neuregistrierung erforderlich:** Alter Bewohner ist deaktiviert. Neue Einladung und V3-QR-Code aus dem Adapter verwenden.
+- **Neuregistrierung erforderlich:** Alter Bewohner ist deaktiviert. Neue Einladung und persönlichen QR-Code aus dem Adapter verwenden.
 - **Telegram 409:** Andere Abfrageinstanz oder Webhook für denselben Bot stoppen.
 - **Verbindungstest ohne Rückantwort:** Bot-zu-Bot-Modus für beide Bots, aktuelle Versionen, Internet, richtige Einladung und Freigabe prüfen. Bei abgelaufener Einladung neu registrieren.
 - **UNKNOWN:** GPS-Genauigkeit, Hintergrundaktivität, WLAN-Berechtigungen, Internet und letzte Meldung in Diagnose prüfen.
-- **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; kein Downgrade. Nicht vorschnell deinstallieren.
+- **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; der interne Android-Versionscode muss steigen. Nicht vorschnell deinstallieren.
 - **Gerät verloren:** Bewohner im Adapter sperren oder widerrufen. Verwaltete Bot-Tokens werden beim Widerruf nach Möglichkeit bei Telegram erneuert; manuell zugeordnete Token zusätzlich in BotFather widerrufen.
+
+## Lizenz und Quellcode
+
+**Copyright © 2026 peoples0815.** Der eigene ioDaho-App-Quellcode steht unter der **GNU General Public License Version 3 (GPL-3.0-only)**. Private und kommerzielle Nutzung, Änderungen und Weitergabe sind nach Maßgabe der GPL zulässig. Bei Weitergabe GPL-pflichtiger abgeleiteter Versionen bleiben die Lizenz- und Urheberrechtshinweise erhalten und der entsprechende Quellcode muss gemäß GPL bereitgestellt werden.
+
+- [Vollständiger Lizenztext](LICENSE)
+- [Zusätzliche Erlaubnis für Google-Play-Dienste](LICENSE-EXCEPTION)
+- [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md)
+- [Quellcode und Build-Anleitung](SOURCE.md)
+
+ioDaho selbst ist ein kostenloses, unabhängiges Open-Source-Projekt. Die Google-Play-Dienste und andere Drittanbieterkomponenten behalten ihre eigenen Bedingungen. Die App zeigt den Projektlizenztext und die mitgelieferten Lizenzhinweise unter **⋮ → Über ioDaho → Lizenzbedingungen** auch offline an. Die sicherheitsbezogenen Nutzungshinweise und gesetzlichen Gewährleistungsregeln bleiben unberührt.
 
 ## Datenschutz
 
@@ -160,29 +174,8 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 
 ## Versionshistorie und Kompatibilität
 
+| Android-App | ioBroker-Adapter | Veröffentlichung |
+|---|---|---|
+| **1.0.0** | **1.0.x** | **First Release** – erste öffentliche ioDaho-Version. Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. |
 
-| Android-App | IoBroker-Anbindung | Änderungen für Anwender |
-| --- | --- | --- |
-| **V3.0.2** | **GeoCheck-Adapter V0.2.6 empfohlen** | Drei-Tage-Updateprüfung, manuelle Prüfung, Versionshinweise, überspringbare Update-Hinweise, überarbeitetes Menü und animierter Sperrbildschirm. |
-| V3.0.1 | **GeoCheck-Adapter V0.2.5 empfohlen** | Ganzzahlige Radien, Mindestheimradius 50 m bei eingerichtetem Heim-WLAN / 100 m bei Nur GPS, Feldfehler und fließende GPS-Übergänge mit Hysterese. |
-| V3.0.0 | GeoCheck-Adapter V0.2.4 | Persönlicher Sendebot statt Telegram-Benutzersitzung, QR-Einrichtung ohne API-ID, API-Hash, Telefonnummer oder Code; ab Adapter V0.2.1 Bot-Erstellungs-QR, ab V0.2.2 ausschließlich V3; ab Adapter V0.2.3 direkte Sendebot-Erstellung im Administrator-Chat; V0.2.4 korrigiert die Empfangsanzeige und ergänzt /id (keine neue APK nötig). |
-| V2.0.5 | GeoCheck-Adapter V0.1.8 | 26 Avatare, übersichtliche Profilbildauswahl, Kamera und Galerie mit rundem Bildausschnitt, zusätzliche Diagnose der aktuellen Telegram-Sitzung. |
-| V2.0.4 | GeoCheck-Adapter V0.1.8 empfohlen | Aktive WLAN-Suche, gezielte Berechtigungsabfrage, klare Hinweise bei fehlenden Freigaben, WLAN- und Standortdiensten; keine Hintergrundscans. |
-| V2.0.3 | GeoCheck-Adapter V0.1.7 empfohlen | Einheitlicher App-Name GeoCheck, vollständige bebilderte Anwenderanleitung, hervorgehobener Sicherheitshinweis. |
-| V2.0.2 | GeoCheck-Adapter V0.1.7 | Automatische verschlüsselte Profilbild-Synchronisierung und Diagnosebestätigung; Adapter mit 48-h-Historie und VIS-1/2-Karte. |
-| V2.0.1 | GeoCheck-Adapter V0.1.5 oder neuer | Live-Freigabe, verschlüsselte Empfangsbestätigung und Wartephase bis zu fünf Minuten. |
-| V2.0.0 | GeoCheck-Adapter V0.1.x | Direkte Telegram-Anbindung, persönliche QR-Einladungen, individueller AES-256-Schlüssel, ausdrückliche Benutzerfreigabe, neue Adapter-Datenpunkte, Sperren/Widerrufen/Löschen, Verbindungstest mit Adapter, separate Testinstallation. |
-| V1.5.1 | JavaScript V1.2.1 / GEOCHECK1 | Projektinformationen unter „Über GeoCheck“. |
-| V1.5.0 | JavaScript V1.2.1 | Einheitliche Oberfläche, QR-Einrichtungswahl, einstellbare App- und QR-Sicherheit. |
-| V1.4.9 | JavaScript V1.2.1 | Mehrstufiger Einrichtungsassistent, Heimatposition und Entfernungsgruppen. |
-| V1.4.2–V1.4.8 | JavaScript V1.2.1 | QR-Konfiguration, Benachrichtigungen, Verbindungstest und App-Sicherheit je nach Version. |
-| V1.4.0–V1.4.1 | JavaScript V1.2.0 oder V1.2.1 | Verbindungstest und Benachrichtigungen je nach Version. |
-| V1.3.x | JavaScript V1.1.0–V1.2.1 | Verschlüsselte Statusübertragung und Heim-WLAN-Erkennung. |
-| V1.2.x und älter | Frühere PresenceCheck-Scripts | Frühe Testversionen, Standortstatus über Telegram und schrittweiser Ausbau. Nicht V2-kompatibel. |
-
-
-V3 benötigt den GeoCheck-Adapter der V0.2-Reihe; für QR-Einladungen mit Heimradien unter 100 m wird App V3.0.1 benötigt. Bestehende V3-Registrierungen bleiben kompatibel; für Neuinstallationen wird V0.2.6 empfohlen. Die Einträge zur V1- und V2-Historie sind rein informativ und beschreiben keine aktuelle Kompatibilität. V3.0.2 setzt die bestehende V3-Registrierung fort. Prüfe Standortüberwachung und Nachrichtenempfang auf deinen Geräten in der eigenen Installation.
-
----
-
-**GeoCheck – Dein Standort. Dein Smart Home.** · © 2026 peoples0815. Unabhängiges Projekt, kein offizielles Telegram-/ioBroker-Produkt. Es gelten die Projekt- und Drittanbieterlizenzen.
+Die vorherigen Entwicklungsstände sind keine öffentlichen ioDaho-Releases. Bereits bestätigte GeoCheck-Sendebot-Verbindungen der Reihe 0.2.x werden während des Umstiegs weiter akzeptiert, damit die Einrichtung erhalten bleibt. Für neue Installationen ist ioDaho 1.0.x vorgesehen.
