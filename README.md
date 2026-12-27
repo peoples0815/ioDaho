@@ -4,7 +4,7 @@
 
 ![Android](https://img.shields.io/badge/Android-1.0.0-3579b5)
 ![Adapter](https://img.shields.io/badge/Adapter-1.0.1-3579b5)
-[![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35)](https://github.com/peoples0815/ioDaho/releases)
+[![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35&cacheSeconds=3600)](https://github.com/peoples0815/ioDaho/releases/latest/download/ioDaho.apk)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)](LICENSE)
 
 **Android V1.0.0** · Versionsstand: 26.12.2026
