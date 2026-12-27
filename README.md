@@ -1,17 +1,16 @@
-<h1>
-  <img src="./iodaho-logo.png" width="80" height="80" alt="ioDaho-Logo" align="left" />
-  ioDaho<br>
-  <sub>Android-App</sub>
-</h1>
+<h1><img src="./iodaho-logo.png" width="72" height="72" align="left" alt="ioDaho-Logo" /> ioDaho<br /><sub>Android-App</sub></h1>
 
 **Anwesenheitserkennung für dein smartes „Dahoam“**
 
 ![Android](https://img.shields.io/badge/Android-1.0.0-3579b5)
 ![Adapter](https://img.shields.io/badge/Adapter-1.0.1-3579b5)
-![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35)
-![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)
+[![APK-Downloads](https://img.shields.io/github/downloads/peoples0815/ioDaho/total?label=APK-Downloads&color=4c9d35)](https://github.com/peoples0815/ioDaho/releases)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)](LICENSE)
 
-Entwickler: peoples0815
+**Android V1.0.0** · Versionsstand: 26.12.2026
+
+Entwickler: **peoples0815**  
+Entwicklungsunterstützung: OpenAI ChatGPT
 
 > [!WARNING]
 > **Nur für Komfortautomationen!** ioDaho ist nicht für Alarmanlagen, Zutrittssteuerung, Personenschutz oder andere sicherheitskritische Zwecke geeignet. Standort, Netzverbindung und Android-Hintergrundbetrieb können ausfallen. UNKNOWN ist weder ein Beweis für Anwesenheit noch für Abwesenheit.
@@ -25,7 +24,7 @@ Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigene
 ## Voraussetzungen
 
 > [!IMPORTANT]
-> **Kompatibilität:** ioDaho verwendet ausschließlich persönliche Sendebots. Alte persönliche Telegram-Benutzersitzungen und frühere Script-Nachrichten werden nicht unterstützt.
+> **Kompatibilität:** Android V1.0.0 und ioBroker-Adapter V1.0.x verwenden persönliche Sendebots.
 
 | Voraussetzung | Administrator | Bewohner |
 |---|---|---|
@@ -43,7 +42,7 @@ Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigene
 ## 1. Empfangsbot einmalig einrichten
 
 1. Im Telegram-Konto des Administrators [@BotFather](https://t.me/BotFather) öffnen und `/newbot` eingeben.
-2. Anzeigename und freien Benutzernamen vergeben, der auf `bot` endet. Bestehende ioDaho-Empfangsbots können weiterverwendet werden.
+2. Anzeigename und freien Benutzernamen vergeben, der auf `bot` endet.
 3. Bot-Token kopieren und ausschließlich in ioBroker eintragen. Niemals in GitHub, Nachrichten oder Screenshots veröffentlichen.
 4. [ioDaho-Adapter](https://github.com/peoples0815/ioBroker.iodaho) installieren bzw. aktualisieren, unter **Instanzen → iodaho.0 → Einstellungen** den Token eintragen. Empfangsbot in Telegram einmal mit **Start** öffnen und `/id` senden. Die zurückgemeldete eigene Telegram-ID des Administrators in ioBroker eintragen. Ohne ID bleibt die QR-Alternative.
 5. Heimatposition in den allgemeinen ioBroker-Systemeinstellungen hinterlegen. Entfernungsradien und optional Heim-WLAN-SSIDs im Adapter konfigurieren.
@@ -55,10 +54,10 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 
 ### Schritt A: Sendebot erstellen (Administrator)
 
-1. Im Adapter den Tab **Bewohner** öffnen, **Bewohner hinzufügen** anklicken, Namen eingeben und **Sendebot vorbereiten** wählen. Bereits deaktivierte Altbewohner erhalten stattdessen über **Neue Einladung** ihren persönlichen Sendebot.
+1. Im Adapter den Tab **Bewohner** öffnen, **Bewohner hinzufügen** anklicken, Namen eingeben und **Sendebot vorbereiten** wählen.
 2. Bei hinterlegter Administrator-ID erscheint im privaten Telegram-Chat des Empfangsbots eine Schaltfläche **Sendebot erstellen – Name**. Anklicken und die Erstellung in Telegram bestätigen. Den vorgeschlagenen Bot-Benutzernamen nicht ändern.
 3. Der Adapter übernimmt den Sendebot-Token automatisch. Während des geöffneten Dialogs wird der Fortschritt alle fünf Sekunden aktualisiert. Ist die Übernahme abgeschlossen, erscheint die Einrichtungs-QR-Freigabe im Adapter und eine Telegram-Bestätigung.
-4. Bei fehlender Zustellung: Telegram-ID prüfen, im Empfangsbot Start drücken und nach mindestens 30 Sekunden erneut senden. Unter **Alternative: QR-Code / Link** steht der bisherige Weg zur Verfügung: mit der normalen Kamera des Administrator-Smartphones scannen bzw. Link in Telegram öffnen.
+4. Bei fehlender Zustellung: Telegram-ID prüfen, im Empfangsbot Start drücken und nach mindestens 30 Sekunden erneut senden. Unter **Alternative: QR-Code / Link** steht eine alternative Einrichtungsmöglichkeit zur Verfügung: mit der normalen Kamera des Administrator-Smartphones scannen bzw. Link in Telegram öffnen.
 5. Bei fehlgeschlagener Übernahme eines bereits erkannten Bots **Übernahme erneut versuchen** wählen, statt einen neuen Bot zu erstellen. Wie schnell Telegram den eigenen Erstellungsdialog lädt, kann der Adapter nicht beeinflussen.
 
 ### Schritt B: Einrichtungs-QR anzeigen (Administrator)
@@ -75,26 +74,21 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 1. Die aktuelle signierte ioDaho-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases)). Die APK installieren bzw. bei einer bestehenden, gleich signierten Installation als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
 2. Einführung lesen, Sicherheitshinweis bestätigen. Profilbild auswählen: einer von 26 Avataren, Kamera oder Galerie. Bei einem Update kann das bestehende Profilbild weiterverwendet werden.
 3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den persönlichen Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
-4. Heimatposition und Entfernungsradien kontrollieren. Die abgeleitete Adresse dient nur der Orientierung. Bei Bedarf Berechtigung für GPS erteilen.
+4. Heimatposition und Entfernungsradien kontrollieren. Die abgeleitete Adresse dient nur der Orientierung. Für die Adressabfrage können Koordinaten an den Android-Geocoding-Anbieter übermittelt werden. Bei Bedarf Berechtigung für GPS erteilen.
 5. Heim-WLAN auswählen, die aus dem QR-Code übernommenen Netzwerke prüfen oder **Nur GPS** auswählen. Die Verschlüsselungsdaten werden bereits aus der Einladung übernommen.
 6. Benachrichtigungs- und Standortberechtigungen erteilen sowie zulässige Hintergrundaktivität prüfen. Bei restriktiven Akku-Einstellungen kann die Erkennung unzuverlässig werden.
 7. **Verbindung testen**. Der Adapter zeigt die neue Anfrage automatisch in der Bewohnerkarte an. Administrator: **Freigeben** wählen, Sendebot-ID kontrollieren und bestätigen. Die App wartet auf die verschlüsselte Rückantwort von ioBroker. Erst nach gültiger Bestätigung ist die Einrichtung abgeschlossen.
 8. **Überwachung starten**. Der Standortdienst läuft im Hintergrund, solange Android dies zulässt.
 
-### Einblicke in die App (Designvorschauen)
+### Einblicke in die App
 
-Die folgenden vorhandenen Designvorschauen zeigen Profilbildauswahl, Überwachung und Einstellungen, wie sie in ioDaho weiterverwendet werden. Die Bilder stammen aus der Entwicklungsphase unter dem Namen GeoCheck; sie zeigen das unveränderte Design, aber nicht die neue Beschriftung. Ältere Telegram-Anmeldedetails entsprechen nicht mehr dem aktuellen Ablauf.
+Die folgenden ioDaho-Designvorschauen zeigen den aktuellen Einrichtungsablauf, die Anwesenheitsanzeige und die Einstellungen mit fiktiven Beispieldaten. Sie sind aus dem Funktionsumfang abgeleitete Illustrationen, keine Originalaufnahmen eines installierten Geräts. Je nach Android-Version kann die Darstellung abweichen.
 
-| Profilbildauswahl | Überwachung | Einstellungen |
-|---|---|---|
-| ![26 Avatare](docs/screenshots/geocheck-v205-profilauswahl.png) | ![Überwachung](docs/screenshots/geocheck-v2-02-ueberwachung.png) | ![Einstellungen](docs/screenshots/geocheck-v2-03-einstellungen.png) |
+![Einrichtung, Profilbild und persönliche QR-Einladung](docs/screenshots/iodaho-einrichtung.png)
 
-<details>
-<summary>Frühere Designvorschau des Einrichtungsassistenten (nur zur Orientierung)</summary>
+![Aktive Überwachung, 48-Stunden-Historie und Diagnose](docs/screenshots/iodaho-ueberwachung.png)
 
-![Frühere Einrichtung – die persönliche Telegram-Anmeldung ist entfallen](docs/screenshots/geocheck-v2-01-einrichtung.png)
-
-</details>
+![Drei-Punkte-Menü und Einstellungen](docs/screenshots/iodaho-einstellungen.png)
 
 ### Entfernungsradien und fließende Übergänge
 
@@ -129,11 +123,7 @@ ioDaho prüft bei laufender App oder aktiver Überwachung höchstens alle drei T
 - Über **⋮ → Auf Updates prüfen** kannst du jederzeit manuell prüfen, auch nach „Später“.
 - **Herunterladen** öffnet die offizielle APK im Browser. Android übernimmt die Installation nach deiner Bestätigung. Bei gleicher App-ID und unverändertem Signaturschlüssel bleiben die Einstellungen und Registrierung erhalten. Die Erlaubnis zur Installation aus dieser Quelle kann erforderlich sein; Play Protect sollte aktiviert bleiben. Prüfe danach, ob die Überwachung aktiv ist.
 
-Designvorschauen für die Update-Funktion und den animierten Sperrbildschirm (Entwicklungsstand GeoCheck, keine Geräte-Screenshots):
-
-| Update-Hinweis und Details | Sperrbildschirm |
-|---|---|
-| ![Update-Design](docs/screenshots/geocheck-v302-updates.png) | ![Sperrbildschirm-Design](docs/screenshots/geocheck-v302-sperrbildschirm.png) |
+![Update-Hinweis und geschützter App-Zugriff (Beispieldarstellung)](docs/screenshots/iodaho-updates-sicherheit.png)
 
 ### Datenpunkte, Historie und Visualisierung
 
@@ -148,15 +138,23 @@ Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbi
 
 ## 5. Hilfe bei Problemen
 
-- **Kein QR für Bot-Erstellung:** Adapter mindestens in der aktuellen Version V1.0.0 verwenden. Browser aktualisieren und den Bewohnerdialog erneut öffnen.
+- **Kein QR für Bot-Erstellung:** Telegram-ID des Administrators prüfen. Den Bewohnerdialog erneut öffnen und bei Bedarf **Alternative: QR-Code / Link** ausklappen.
 - **Telegram öffnet sich erst im Browser:** Link kopieren und innerhalb von Telegram unter Gespeicherte Nachrichten öffnen. Bei längerem Laden den Bewohnerstatus in ioBroker prüfen; ist der Bot erkannt, direkt mit dem ioDaho-QR fortfahren.
 - **Sendebot nicht erkannt:** Einstellungen testen, vorgeschlagenen Namen und Administrator-ID prüfen, ggf. den separaten Sendebot-Token im Adapter manuell zuordnen.
-- **Neuregistrierung erforderlich:** Alter Bewohner ist deaktiviert. Neue Einladung und persönlichen QR-Code aus dem Adapter verwenden.
+- **Einladung abgelaufen oder Registrierung widerrufen:** Neue Einladung im Adapter erstellen und persönlichen QR-Code in der App scannen.
 - **Telegram 409:** Andere Abfrageinstanz oder Webhook für denselben Bot stoppen.
 - **Verbindungstest ohne Rückantwort:** Bot-zu-Bot-Modus für beide Bots, aktuelle Versionen, Internet, richtige Einladung und Freigabe prüfen. Bei abgelaufener Einladung neu registrieren.
 - **UNKNOWN:** GPS-Genauigkeit, Hintergrundaktivität, WLAN-Berechtigungen, Internet und letzte Meldung in Diagnose prüfen.
 - **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; der interne Android-Versionscode muss steigen. Nicht vorschnell deinstallieren.
 - **Gerät verloren:** Bewohner im Adapter sperren oder widerrufen. Verwaltete Bot-Tokens werden beim Widerruf nach Möglichkeit bei Telegram erneuert; manuell zugeordnete Token zusätzlich in BotFather widerrufen.
+
+## Über dieses Projekt
+
+ioDaho ist ein privates, nicht kommerzielles Open-Source-Projekt, das der ioBroker-Community kostenlos zur Verfügung gestellt wird. Die App wird direkt über GitHub bereitgestellt; eine Veröffentlichung im Google Play Store ist nicht vorgesehen.
+
+Die Idee, Konzeption, Gestaltung und Erprobung erfolgen durch den Projektentwickler. Die Programmierung und Dokumentation entstanden mit Unterstützung künstlicher Intelligenz (OpenAI ChatGPT).
+
+Die Entwicklung erfolgt in der Freizeit. Es besteht kein Anspruch auf Support, Fehlerbehebungen, Aktualisierungen oder eine dauerhafte Weiterentwicklung. Anregungen und konstruktives Feedback aus der Community sind willkommen. Die gesetzlichen Bestimmungen und die Lizenzbedingungen bleiben unberührt.
 
 ## Lizenz und Quellcode
 
@@ -175,6 +173,10 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 
 ## Versionshistorie und Kompatibilität
 
-| Android-App | ioBroker-Adapter | Veröffentlichung |
-|---|---|---|
-| **1.0.0** | **1.0.x** | **First Release** – erste öffentliche ioDaho-Version. Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. |
+| Android-App | Versionsstand | ioBroker-Adapter | Änderungen |
+|---|---|---|---|
+| **1.0.0** | **26.12.2026** | **1.0.x** | **First Release** – Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, 26 Avatare, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. |
+
+Die Versionsdaten sind Erstellungsstände; den tatsächlichen Veröffentlichungszeitpunkt zeigt die jeweilige [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases).
+
+[ioDaho für ioBroker](https://github.com/peoples0815/ioBroker.iodaho)
