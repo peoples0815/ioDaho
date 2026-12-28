@@ -147,15 +147,15 @@ Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbi
 - **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; der interne Android-Versionscode muss steigen. Nicht vorschnell deinstallieren.
 - **Gerät verloren:** Bewohner im Adapter sperren oder widerrufen. Verwaltete Bot-Tokens werden beim Widerruf nach Möglichkeit bei Telegram erneuert; manuell zugeordnete Token zusätzlich in BotFather widerrufen.
 
-## Über dieses Projekt
+## 6. Über dieses Projekt
 
 ioDaho ist ein privates, nicht kommerzielles Open-Source-Projekt, das der ioBroker-Community kostenlos zur Verfügung gestellt wird. Die App wird direkt über GitHub bereitgestellt; eine Veröffentlichung im Google Play Store ist nicht vorgesehen.
 
-Die Idee, Konzeption, Gestaltung und Erprobung erfolgen durch den Projektentwickler. Die Programmierung und Dokumentation entstanden mit Unterstützung künstlicher Intelligenz (OpenAI ChatGPT).
+Die Idee, Konzeption, Gestaltung und Erprobung erfolgen durch den Projektentwickler. Bei der technischen Umsetzung und Dokumentation kamen auch KI-gestützte Entwicklungswerkzeuge wie OpenAI ChatGPT zum Einsatz.
 
 Die Entwicklung erfolgt in der Freizeit. Es besteht kein Anspruch auf Support, Fehlerbehebungen, Aktualisierungen oder eine dauerhafte Weiterentwicklung. Anregungen und konstruktives Feedback aus der Community sind willkommen. Die gesetzlichen Bestimmungen und die Lizenzbedingungen bleiben unberührt.
 
-## Lizenz und Quellcode
+## 7. Lizenz und Quellcode
 
 **Copyright © 2026 peoples0815.** Der eigene ioDaho-App-Quellcode steht unter der **GNU General Public License Version 3 (GPL-3.0-only)**. Private und kommerzielle Nutzung, Änderungen und Weitergabe sind nach Maßgabe der GPL zulässig. Bei Weitergabe GPL-pflichtiger abgeleiteter Versionen bleiben die Lizenz- und Urheberrechtshinweise erhalten und der entsprechende Quellcode muss gemäß GPL bereitgestellt werden.
 
@@ -166,16 +166,36 @@ Die Entwicklung erfolgt in der Freizeit. Es besteht kein Anspruch auf Support, F
 
 ioDaho selbst ist ein kostenloses, unabhängiges Open-Source-Projekt. Die Google-Play-Dienste und andere Drittanbieterkomponenten behalten ihre eigenen Bedingungen. Die App zeigt den Projektlizenztext und die mitgelieferten Lizenzhinweise unter **⋮ → Über ioDaho → Lizenzbedingungen** auch offline an. Die sicherheitsbezogenen Nutzungshinweise und gesetzlichen Gewährleistungsregeln bleiben unberührt.
 
-## Datenschutz
+## 8. Datenschutz
 
 Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlüssel verschlüsselt. Telegram kennt dennoch Verbindungs- und Nachrichtenmetadaten. QR-Code und Sendebot-Token vertraulich behandeln. Das Smartphone speichert seinen Token verschlüsselt im Android-Keystore-Kontext. Der Adapter prüft den Botsender, die Registrierung, Nachrichtenintegrität und Zeitstempel. Zugriff auf den ioBroker-Adapter, Datenpunkte und den Rechner entsprechend beschränken.
 
-## Versionshistorie und Kompatibilität
+## 9. Gewährleistung und Haftung / Disclaimer
+
+ioDaho ist ein kostenloses Open-Source-Freizeitprojekt.
+
+Die Software wird im vorhandenen Zustand („as is“) und ohne
+ausdrückliche oder stillschweigende Garantien bereitgestellt.
+Eine fehlerfreie Funktion, dauerhafte Verfügbarkeit oder Eignung
+für einen bestimmten Anwendungszweck wird nicht zugesichert.
+
+Die Nutzung erfolgt eigenverantwortlich. Für Gewährleistung
+und Haftung gelten die Bestimmungen der GNU General Public
+License Version 3 (GPL-3.0), insbesondere die Abschnitte 15 bis 17.
+
+ioDaho ist ausschließlich für Komfortautomationen vorgesehen
+und nicht für Alarmanlagen, Zutrittssteuerungen, Personenschutz
+oder andere sicherheitsrelevante Anwendungen geeignet.
+
+Es besteht kein Anspruch auf Support, Fehlerbehebungen,
+Aktualisierungen oder eine dauerhafte Weiterentwicklung.
+
+## 10. Versionshistorie und Kompatibilität
 
 | Android-App | Versionsstand | ioBroker-Adapter | Änderungen |
 |---|---|---|---|
 | **1.0.0** | **26.12.2026** | **1.0.x** | **First Public Release** – Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, 26 Avatare, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. | 
-| **0.x**   | **bis 26.12.2026** | ** -- ** | ** Vorversionen liefen unter einem anderen Projektnamen und waren nur für den eigenen Gebrauch ** |
+| **0.x** | bis 26.12.2026 | – | Interne Entwicklungs- und Testphase unter einem früheren Projektnamen, ausschließlich für den privaten Gebrauch. |
 
 Die Versionsdaten sind Erstellungsstände; den tatsächlichen Veröffentlichungszeitpunkt zeigt die jeweilige [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases).
 
