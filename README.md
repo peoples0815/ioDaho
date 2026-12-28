@@ -174,7 +174,8 @@ Anwesenheitsmeldungen und Profilbild werden mit individuellem AES-256-GCM-Schlü
 
 | Android-App | Versionsstand | ioBroker-Adapter | Änderungen |
 |---|---|---|---|
-| **1.0.0** | **26.12.2026** | **1.0.x** | **First Release** – Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, 26 Avatare, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. |
+| **1.0.0** | **26.12.2026** | **1.0.x** | **First Public Release** – Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, 26 Avatare, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. | 
+| **0.x**   | **bis 26.12.2026** | ** -- ** | ** Vorversionen liefen unter einem anderen Projektnamen und waren nur für den eigenen Gebrauch ** |
 
 Die Versionsdaten sind Erstellungsstände; den tatsächlichen Veröffentlichungszeitpunkt zeigt die jeweilige [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases).
 
