@@ -12,6 +12,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.repository == 'peoples0815/ioDaho' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -53,6 +54,12 @@ jobs:
           for p in Path('.').glob('ioDaho-Android-V*.zip'):
               m = re.fullmatch(r'ioDaho-Android-V(\d+)\.(\d+)\.(\d+)\.zip', p.name)
               if m:
+                  try:
+                      with zipfile.ZipFile(p) as candidate:
+                          if candidate.read('app-release-generation.txt').decode().strip() != 'iodaho-2026-v0':
+                              continue
+                  except (KeyError, zipfile.BadZipFile, UnicodeError):
+                      continue
                   archives.append((tuple(map(int, m.groups())), p))
           def fail(message):
               print('::error::' + message)
@@ -66,7 +73,7 @@ jobs:
           with zipfile.ZipFile(archive) as z:
               if z.testzip():
                   fail('Die Android-ZIP ist beschädigt.')
-              required = ['settings.gradle', 'build.gradle', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/java/de/presencecheck/BotCredentials.kt', 'app/src/main/java/de/presencecheck/MessageCrypto.kt']
+              required = ['settings.gradle', 'build.gradle', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/java/de/iodaho/BotCredentials.kt', 'app/src/main/java/de/iodaho/MessageCrypto.kt']
               for item in required:
                   if item not in z.namelist():
                       fail(f'{item} fehlt im ZIP-Hauptverzeichnis. Die innere Android-ZIP verwenden.')
@@ -76,10 +83,10 @@ jobs:
               app_match = re.search(r'applicationId\s*[=]?\s*[\'"]([^\'"]+)[\'"]', gradle)
               if not version_match or version_match.group(1) != version:
                   fail(f'Version im Dateinamen ({version}) und app/build.gradle stimmen nicht überein.')
-              if not code_match or int(code_match.group(1)) < 39:
-                  fail('Ungültiger versionCode: Für die bestehende ioDaho-App muss er mindestens 39 sein und für neue Versionen steigen.')
-              if not app_match or app_match.group(1) != 'de.presencecheck.v2':
-                  fail('applicationId wurde geändert. Ein Update der bisherigen App wäre damit nicht möglich.')
+              if not code_match or int(code_match.group(1)) < 46:
+                  fail('Ungültiger versionCode: Für die stabile ioDaho-App nach V0.1.0-beta.2 muss er mindestens 46 sein und für neue Versionen steigen.')
+              if not app_match or app_match.group(1) != 'de.iodaho':
+                  fail('Falsche applicationId: Neue ioDaho-Builds müssen de.iodaho verwenden.')
               if 'GEOCHECK-CONFIG3' not in z.read(required[4]).decode() or 'GEOCHECK2' not in z.read(required[5]).decode():
                   fail('Das erwartete ioDaho-Protokoll wurde nicht gefunden.')
               out = Path(os.environ['GITHUB_WORKSPACE']) / 'iodaho-build'
@@ -92,7 +99,7 @@ jobs:
               f.write(f'GEO_VERSION={version}\nGEO_VERSION_CODE={code_match.group(1)}\n')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f'version={version}\n')
-          print(f'Quellcode geprüft: ioDaho {version}, versionCode {code_match.group(1)}, de.presencecheck.v2')
+          print(f'Quellcode geprüft: ioDaho {version}, versionCode {code_match.group(1)}, de.iodaho')
           PY
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v6
@@ -122,12 +129,12 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          work="$(mktemp -d "$RUNNER_TEMP/geocheck-signing.XXXXXX")"
+          work="$(mktemp -d "$RUNNER_TEMP/iodaho-signing.XXXXXX")"
           trap 'rm -rf "$work"' EXIT
-          printf '%s' "$GEO_SIGNING_KEYSTORE" | base64 --decode > "$work/geocheck.p12"
+          printf '%s' "$GEO_SIGNING_KEYSTORE" | base64 --decode > "$work/iodaho.p12"
           unset GEO_SIGNING_KEYSTORE
           keytool -exportcert -alias geocheck -storetype PKCS12 \
-            -keystore "$work/geocheck.p12" -storepass:env GEO_SIGNING_PASSWORD \
+            -keystore "$work/iodaho.p12" -storepass:env GEO_SIGNING_PASSWORD \
             -file "$work/cert.der"
           actual="$(sha256sum "$work/cert.der" | cut -d' ' -f1)"
           expected="${GEO_SIGNING_CERT_SHA256,,}"
@@ -140,7 +147,7 @@ jobs:
           mkdir -p dist
           apk="dist/ioDaho-V${GEO_VERSION}.apk"
           "$tools/zipalign" -P 16 -f 4 "$input" "$work/aligned.apk"
-          "$tools/apksigner" sign --ks "$work/geocheck.p12" --ks-type PKCS12 \
+          "$tools/apksigner" sign --ks "$work/iodaho.p12" --ks-type PKCS12 \
             --ks-key-alias geocheck --ks-pass env:GEO_SIGNING_PASSWORD \
             --key-pass env:GEO_SIGNING_PASSWORD --out "$apk" "$work/aligned.apk"
           unset GEO_SIGNING_PASSWORD
@@ -151,7 +158,7 @@ jobs:
             exit 1
           }
           "$tools/aapt" dump badging "$apk" > "$work/badging.txt"
-          grep -F "package: name='de.presencecheck.v2'" "$work/badging.txt" | grep -F "versionCode='${GEO_VERSION_CODE}'" | grep -F "versionName='${GEO_VERSION}'" || {
+          grep -F "package: name='de.iodaho'" "$work/badging.txt" | grep -F "versionCode='${GEO_VERSION_CODE}'" | grep -F "versionName='${GEO_VERSION}'" || {
             echo "::error::APK-Anwendungs-ID oder Versionsdaten stimmen nicht."
             exit 1
           }
@@ -174,7 +181,7 @@ jobs:
           retention-days: 14
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main'
+    if: github.repository == 'peoples0815/ioDaho' && github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -201,6 +208,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GEO_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" == "false" ]] || { echo "::error::Öffentliches Repository erforderlich."; exit 1; }
           test -f "release/ioDaho-V${GEO_VERSION}.apk"
           mv "release/ioDaho-V${GEO_VERSION}.apk" release/ioDaho.apk
           # Never replace an already published release or mark an older version latest.
@@ -212,12 +220,12 @@ jobs:
               for release in page:
                   if release.get('draft') or release.get('prerelease'):
                       continue
-                  match = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)', release['tag_name'])
+                  match = re.fullmatch(r'iodaho-v(\d+)\.(\d+)\.(\d+)', release['tag_name'])
                   if match and tuple(map(int, match.groups())) >= current:
                       sys.exit('Diese oder eine neuere Version wurde bereits veröffentlicht. Kein Überschreiben.')
           PY
           title="ioDaho V${GEO_VERSION}"
-          if [[ "$GEO_VERSION" == "1.0.0" ]]; then title="$title – First Release"; fi
-          gh release create "v${GEO_VERSION}" release/ioDaho.apk \
+          if [[ "$GEO_VERSION" == "0.1.0" ]]; then title="$title – First Release der neuen Versionsreihe"; fi
+          gh release create "iodaho-v${GEO_VERSION}" release/ioDaho.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$title" --notes-file release-notes/RELEASE_NOTES.md --latest
