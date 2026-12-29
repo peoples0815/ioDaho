@@ -1,14 +1,15 @@
-## ioDaho V1.0.0 – First Release
+## ioDaho V0.1.0 – First Release der neuen Versionsreihe
 
-Anwesenheitserkennung für dein smartes „Dahoam“.
+Versionsstand: 29.12.2026 · Android versionCode: 46 · App-ID: de.iodaho
 
-- Lokale GPS- und Heim-WLAN-Auswertung mit fließenden Übergängen zwischen den Zonen.
-- Persönliche Telegram-Sendebots, QR-Einrichtung und verschlüsselte Anwesenheitsmeldungen – ohne persönliches Telegram-Konto auf dem Bewohner-Handy.
-- Profilbilder und 26 Avatare, Diagnose, optionale Benachrichtigungen, biometrischer App-Schutz, animierte Einführung.
-- 48-Stunden-Anwesenheitsverlauf lokal auf dem Smartphone sowie ioBroker-Bewohnerverwaltung, Statusdatenpunkte, Adapter-Historie und VIS-Bewohnerkarte.
-- Manuelle und automatische Prüfung auf offiziell veröffentlichte Updates.
-- Open Source unter GNU GPL v3 (GPL-3.0-only); Drittanbieterhinweise bleiben erhalten.
+- Anwesenheitserkennung per GPS und optional Heim-WLAN mit fließenden Übergängen zwischen den Zonen.
+- Verschlüsselte Meldungen über persönliche Sendebots; Bewohner benötigen kein eigenes Telegram-Konto.
+- Lokale 48-Stunden-Historie, 27 Avatare, Kamera- und Galerieauswahl.
+- Erweiterte Diagnose und lokale Systemprüfung für Berechtigungen, Akku, Hintergrunddienst, Netzwerk und Dienstlaufzeit.
+- Dezenter technischer Profilrahmen; ausklappbare Diagnose- und Benachrichtigungsbereiche.
+- App-Sicherheit mit Schiebeschaltern und optionaler Screenshot-Freigabe.
+- Offizielle Updateprüfung; alte Releases der vorherigen Reihe werden nicht als Updates angeboten.
 
-Kompatibel mit ioBroker.iodaho V1.0.x. GeoCheck-Entwicklungsinstallationen können bei gleicher Android-Signatur als Update übernommen werden; im Adapter ist eine separate Bestandsübernahme vorgesehen. Die erste ioDaho-Version manuell installieren, da sich das GitHub-Repository geändert hat.
+**Installation / Aktualisierung:** Die APK wird mit dem bisherigen dauerhaften Schlüssel signiert. Bereits installierte Testversionen mit App-ID `de.iodaho` (einschließlich V0.1.0-beta.2) können bei gleicher Signatur direkt aktualisiert werden; Einstellungen und Registrierung bleiben erhalten. Nur bei der früheren App-ID `de.presencecheck.v2` ist einmalig eine Neuinstallation und Neuregistrierung notwendig. Bestehende Bewohner im Adapter nicht löschen.
 
-Nur für Komfortautomationen, nicht für Alarmanlagen, Zutrittssteuerung oder Personenschutz.
+Kompatibel mit ioBroker.iodaho V0.1.x. Nur für Komfortautomationen.

@@ -2,13 +2,17 @@
 
 **Anwesenheitserkennung für dein smartes „Dahoam“**
 
-![Android](https://img.shields.io/badge/Android-1.0.0-3579b5)
-![Adapter](https://img.shields.io/badge/Adapter-1.0.1-3579b5)
+![Android](https://img.shields.io/badge/Android-0.1.0-3579b5)
+![Adapter](https://img.shields.io/badge/Adapter-0.1.0-3579b5)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-e2a123)](LICENSE)
 
-**Android V1.0.0** · Versionsstand: 26.12.2026
+**Android V0.1.0** · Versionsstand: 29.12.2026 · interner Versionscode 46
 
-Entwickler: **peoples0815**  
+[**Aktuelle Android-APK herunterladen**](https://github.com/peoples0815/ioDaho/releases/latest/download/ioDaho.apk) · [Versionshinweise](https://github.com/peoples0815/ioDaho/releases/latest)
+
+> **Einmalige Neuinstallation für die neue Versionsreihe:** Die endgültige Android-App-ID lautet `de.iodaho`. Nur Installationen mit der früheren App-ID `de.presencecheck.v2` können nicht direkt durch diese APK aktualisiert werden. Bereits installierte ioDaho-Versionen mit der neuen App-ID `de.iodaho` und gleicher Signatur können ohne Neuregistrierung aktualisiert werden. Nur beim Wechsel der App-ID die bisherige Überwachung stoppen und die alte App deinstallieren. Bestehende Bewohner im Adapter über „Neu registrieren“ neu verbinden, nicht löschen. Die lokale App-Historie und die App-Einstellungen werden nicht übernommen; die Adapter-Historie bleibt bei der Neuregistrierung erhalten.
+
+Entwickler: **peoples**  
 Entwicklungsunterstützung: OpenAI ChatGPT
 
 > [!WARNING]
@@ -23,18 +27,18 @@ Der Versand läuft über die Telegram Bot API. Jedes Smartphone hat einen eigene
 ## Voraussetzungen
 
 > [!IMPORTANT]
-> **Kompatibilität:** Android V1.0.0 und ioBroker-Adapter V1.0.x verwenden persönliche Sendebots.
+> **Kompatibilität:** Android V0.1.0 und ioBroker-Adapter V0.1.x verwenden persönliche Sendebots.
 
 | Voraussetzung | Administrator | Bewohner |
 |---|---|---|
 | Telegram-Konto und aktuelle Telegram-App zur Bot-Erstellung | Ja | Nein |
 | API-ID, API-Hash, Telefonnummer oder Telegram-Anmeldecode in ioDaho | Nein | Nein |
 | Persönlicher Sendebot, verwaltet durch den Adapter | Richtet ihn ein | Wird per QR-Code übernommen |
-| ioDaho-App V1.0.0 | Falls selbst Bewohner | Ja |
+| ioDaho-App V0.1.0 | Falls selbst Bewohner | Ja |
 
 - Android 8 oder neuer (mit Google Play-Diensten für die Standortermittlung).
 - Internetzugang auf Smartphone und ioBroker, Standortberechtigung, bei Heim-WLAN genaue Standortfreigabe und gegebenenfalls Berechtigung für Geräte in der Nähe.
-- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **ioDaho-Adapter V1.0.x**.
+- ioBroker mit aktuellem Admin (mind. 7.8.20), js-controller ab 5, Node.js ab 20 und **ioDaho-Adapter V0.1.x**.
 - Ein eigener Telegram-Empfangsbot, dessen Token nur im Adapter gespeichert wird. Nicht gleichzeitig mit einem anderen Adapter oder Webhook verwenden.
 - Bewohner müssen über die Standortauswertung und den Zweck informiert sein.
 
@@ -70,8 +74,8 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 
 ## 3. App auf dem Smartphone einrichten
 
-1. Die aktuelle signierte ioDaho-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases)). Die APK installieren bzw. bei einer bestehenden, gleich signierten Installation als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
-2. Einführung lesen, Sicherheitshinweis bestätigen. Profilbild auswählen: einer von 26 Avataren, Kamera oder Galerie. Bei einem Update kann das bestehende Profilbild weiterverwendet werden.
+1. Die aktuelle signierte ioDaho-APK aus einer vertrauenswürdigen Quelle des Projekts beziehen (z. B. aus einer bereitgestellten [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases)). Die APK installieren bzw. bei einer bestehenden Installation mit App-ID `de.iodaho` und gleicher Signatur als Update installieren. Android kann eine Bestätigung zur Installation aus dieser Quelle verlangen.
+2. Einführung lesen, Sicherheitshinweis bestätigen. Profilbild auswählen: einer von 27 Avataren, Kamera oder Galerie. Bei späteren Updates mit gleicher App-ID kann das bestehende Profilbild weiterverwendet werden.
 3. **Mit ioBroker verbinden → QR-Code scannen** wählen, den persönlichen Einrichtungs-QR aus dem Adapter scannen und übernehmen. **Sendebot verbinden** wählen. Die App prüft die Bot-Identität; keine persönlichen Telegram-Daten erforderlich.
 4. Heimatposition und Entfernungsradien kontrollieren. Die abgeleitete Adresse dient nur der Orientierung. Für die Adressabfrage können Koordinaten an den Android-Geocoding-Anbieter übermittelt werden. Bei Bedarf Berechtigung für GPS erteilen.
 5. Heim-WLAN auswählen, die aus dem QR-Code übernommenen Netzwerke prüfen oder **Nur GPS** auswählen. Die Verschlüsselungsdaten werden bereits aus der Einladung übernommen.
@@ -81,7 +85,7 @@ Die verwendeten Telegram-Funktionen sind unter [Telegram-Bots](https://core.tele
 
 ### Einblicke in die App
 
-Die folgenden ioDaho-Designvorschauen zeigen den aktuellen Einrichtungsablauf, die Anwesenheitsanzeige und die Einstellungen mit fiktiven Beispieldaten. Sie sind aus dem Funktionsumfang abgeleitete Illustrationen, keine Originalaufnahmen eines installierten Geräts. Je nach Android-Version kann die Darstellung abweichen.
+Die folgenden ioDaho-Designvorschauen aus der bisherigen Entwicklung zeigen den Einrichtungsablauf, die Anwesenheitsanzeige und die Einstellungen mit fiktiven Beispieldaten. Sie sind aus dem Funktionsumfang abgeleitete Illustrationen, keine Originalaufnahmen eines installierten Geräts. Je nach Android-Version kann die Darstellung abweichen.
 
 ![Einrichtung, Profilbild und persönliche QR-Einladung](docs/screenshots/iodaho-einrichtung.png)
 
@@ -113,6 +117,29 @@ Es werden nur lokale Statuswechsel und ein letzter Auswertungszeitpunkt gespeich
 
 Im Menü ⋮ stehen Diagnose, Benachrichtigungen, Heimnetzwerksuche, Nachrichtenverschlüsselung, App-Sicherheit, weitere Bewohner und Projektinformationen bereit. Diagnose zeigt den letzten GPS-Fix und letzten Versand, Bot-Verbindung sowie die Profilbild-Quittierung. Die Telegram-Versandbestätigung allein beweist nicht, dass ioBroker den Anwesenheitsstatus übernommen hat. Der einmalige Verbindungstest prüft dagegen die verschlüsselte Rückantwort.
 
+### App-Sicherheit
+
+Die Gerätesperre und das sofortige Sperren beim Ausschalten des Displays werden über Schiebeschalter eingestellt. Die Sperrzeit nach App-Wechsel lässt sich über ein Auswahlmenü festlegen (Standard: 2 Minuten). Der Schalter „Screenshots erlauben“ ist standardmäßig deaktiviert. Bei ausdrücklicher Freigabe sind Bildschirmaufnahmen der entsperrten Hauptansicht und ausgewählter normaler Dialoge möglich. Einrichtung, persönliche QR-Einladungen, Verschlüsselung, Entsperrung und Hintergrundansicht bleiben vom Screenshot-Schutz erfasst. Sicherheitseinstellungen lassen sich nur nach Geräteauthentifizierung ändern.
+
+### Technischer Profilrahmen
+
+Das Profilbild bleibt unverändert; ein dezenter Leuchtring zeigt den technischen Betriebszustand unabhängig von HOME, NEARBY, RETURNING und AWAY. Grün pulsiert bei aktiver Überwachung, gültiger Erkennungsquelle (GPS oder Heim-WLAN) und frischer, passender Telegram-Bestätigung. Gelb pulsiert bei vorübergehender Einschränkung oder Start; Rot steht bei längerer Störung und Grau bei gestoppter Überwachung still. Die Animation läuft in einem fünfsekündigen Zyklus nur auf der sichtbaren Hauptansicht. Eine Bestätigung älter als acht Minuten führt mindestens zu Gelb; nach 15 Minuten ohne Bestätigung oder bei längerem bestätigten technischen Ausfall wird Rot angezeigt. Telegram-Bestätigung ist kein Beweis für die Verarbeitung im Adapter.
+
+Antippen des Profilbildes öffnet die Diagnose. Über „Profilbild ändern“ bleibt die bisherige Bildauswahl erreichbar. Der Hinweis zur verschlüsselten Übertragung und Anzeige des Profilbildes befindet sich in der Auswahl statt dauerhaft in der Hauptansicht.
+
+### Diagnose und Systemprüfung
+
+Die Bereiche Verbindung, Standort, Nachrichtenversand, Dienstlaufzeit sowie Berechtigungen, Akku & Hintergrund, Netzwerk und Gerät lassen sich einzeln aufklappen. Die Systemprüfung liest lokale Android-Einstellungen im geöffneten Diagnosefenster und aktualisiert sie regelmäßig. Grün steht für eine bestätigte Einstellung, Gelb für einen möglichen Problempunkt, Rot für fehlende Voraussetzungen und Grau für Information bzw. nicht prüfbare Zustände.
+
+- **Berechtigungen:** präziser Standort, Standortdienste, Google-Standortdienste und Benachrichtigungskanäle.
+- **Akku & Hintergrund:** Akkuoptimierung, Android-Hintergrundbeschränkung, Energiesparmodus, Doze und Low Power Standby (soweit vom Gerät unterstützt). Herstellerspezifische Regeln müssen gegebenenfalls manuell geprüft werden.
+- **Netzwerk:** Android-Internetvalidierung, Netztyp, Datensparmodus und die eingerichtete Heim-WLAN-Erkennung.
+- **Dienstlaufzeit:** letzter Ausführungszeitpunkt und längste beobachtete Pause zwischen Dienst-Ticks; Versandversuche, Fehlschläge und letzte Telegram-Bestätigung. Diese Werte gelten für den laufenden App-Prozess; Dienstpausen seit dem letzten Start.
+
+Über die jeweiligen Schaltflächen öffnest du die Android-Einstellungen. Die App fordert keine neuen Berechtigungen für die Prüfung an. Ein sichtbar gestarteter Standort-Vordergrunddienst benötigt hier keine separate Freigabe für Standortzugriff „Immer erlauben“. Die Prüfung kann keine herstellerspezifischen Akku-Regeln auslesen und garantiert keinen durchgängigen Betrieb. Wenn Android den Prozess beendet, gehen die flüchtigen Diagnosewerte verloren. Im geöffneten Fenster ist Doze üblicherweise nicht aktiv; Dienstpausen können zuvor stattgefunden haben.
+
+Die Benachrichtigungen sind in Verbindungsstatus und Anwesenheitsstatus gruppiert; Auswahl und Speicherung ändern sich nicht.
+
 ### Updates der App
 
 ioDaho prüft bei laufender App oder aktiver Überwachung höchstens alle drei Tage, ob auf [GitHub Releases](https://github.com/peoples0815/ioDaho/releases/latest) eine neuere offizielle Version mit APK veröffentlicht wurde. Entwürfe und Vorabversionen werden nicht angeboten. Bei einer vollständig beendeten App findet keine eigenständige Hintergrundprüfung statt.
@@ -121,6 +148,8 @@ ioDaho prüft bei laufender App oder aktiver Überwachung höchstens alle drei T
 - **Änderungen** klappt die Versionshinweise auf. **Später** unterdrückt weitere automatische Hinweise zu dieser Version.
 - Über **⋮ → Auf Updates prüfen** kannst du jederzeit manuell prüfen, auch nach „Später“.
 - **Herunterladen** öffnet die offizielle APK im Browser. Android übernimmt die Installation nach deiner Bestätigung. Bei gleicher App-ID und unverändertem Signaturschlüssel bleiben die Einstellungen und Registrierung erhalten. Die Erlaubnis zur Installation aus dieser Quelle kann erforderlich sein; Play Protect sollte aktiviert bleiben. Prüfe danach, ob die Überwachung aktiv ist.
+
+Die App prüft ausschließlich offizielle Releases der neuen Versionsreihe (Release-Tags mit dem Präfix `iodaho-v`). Ältere Veröffentlichungen der vorherigen Reihe und private Testversionen werden nicht als Updates angeboten.
 
 ![Update-Hinweis und geschützter App-Zugriff (Beispieldarstellung)](docs/screenshots/iodaho-updates-sicherheit.png)
 
@@ -144,14 +173,14 @@ Die Bewohnerkarte in ioBroker zeigt den Status, die letzte Meldung, das Profilbi
 - **Telegram 409:** Andere Abfrageinstanz oder Webhook für denselben Bot stoppen.
 - **Verbindungstest ohne Rückantwort:** Bot-zu-Bot-Modus für beide Bots, aktuelle Versionen, Internet, richtige Einladung und Freigabe prüfen. Bei abgelaufener Einladung neu registrieren.
 - **UNKNOWN:** GPS-Genauigkeit, Hintergrundaktivität, WLAN-Berechtigungen, Internet und letzte Meldung in Diagnose prüfen.
-- **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; der interne Android-Versionscode muss steigen. Nicht vorschnell deinstallieren.
+- **APK installiert sich nicht:** Die APK muss mit demselben dauerhaften Signaturschlüssel signiert sein; der interne Android-Versionscode muss steigen. Nicht vorschnell deinstallieren. Die einzige Ausnahme ist der ausdrücklich angekündigte einmalige Wechsel auf die App-ID `de.iodaho`.
 - **Gerät verloren:** Bewohner im Adapter sperren oder widerrufen. Verwaltete Bot-Tokens werden beim Widerruf nach Möglichkeit bei Telegram erneuert; manuell zugeordnete Token zusätzlich in BotFather widerrufen.
 
 ## 6. Über dieses Projekt
 
 ioDaho ist ein privates, nicht kommerzielles Open-Source-Projekt, das der ioBroker-Community kostenlos zur Verfügung gestellt wird. Die App wird direkt über GitHub bereitgestellt; eine Veröffentlichung im Google Play Store ist nicht vorgesehen.
 
-Die Idee, Konzeption, Gestaltung und Erprobung erfolgen durch den Projektentwickler. Bei der technischen Umsetzung und Dokumentation kamen auch KI-gestützte Entwicklungswerkzeuge wie OpenAI ChatGPT zum Einsatz.
+Die Idee, Konzeption, Gestaltung und Erprobung erfolgen durch den Projektentwickler. Die Programmierung und Dokumentation entstanden mit Unterstützung künstlicher Intelligenz (OpenAI ChatGPT).
 
 Die Entwicklung erfolgt in der Freizeit. Es besteht kein Anspruch auf Support, Fehlerbehebungen, Aktualisierungen oder eine dauerhafte Weiterentwicklung. Anregungen und konstruktives Feedback aus der Community sind willkommen. Die gesetzlichen Bestimmungen und die Lizenzbedingungen bleiben unberührt.
 
@@ -194,8 +223,8 @@ Aktualisierungen oder eine dauerhafte Weiterentwicklung.
 
 | Android-App | Versionsstand | ioBroker-Adapter | Änderungen |
 |---|---|---|---|
-| **1.0.0** | **26.12.2026** | **1.0.x** | **First Public Release** – Anwesenheit per GPS und optional Heim-WLAN, persönliche Sendebots, verschlüsselte Statusmeldungen und Profilbilder, QR-Einrichtung, 26 Avatare, App-Schutz, Diagnose, Benachrichtigungen, 48-Stunden-Historie in App und Adapter, VIS-Karten und Updateprüfung. | 
-| **0.x** | bis 26.12.2026 | – | Interne Entwicklungs- und Testphase unter einem früheren Projektnamen, ausschließlich für den privaten Gebrauch. |
+| **0.1.0** | **29.12.2026** | **0.1.x** | **First Release der neuen Versionsreihe** – neue App-ID, lokale Systemprüfung und ausklappbare Diagnose, technischer Profilrahmen, 27 Avatare, App-Sicherheit mit Schiebeschaltern und optionaler Screenshot-Freigabe, 48-Stunden-Anwesenheitsverlauf, offizielle Updateprüfung. |
+| **Vorversionen** | bis 29.12.2026 | – | Bisherige Entwicklungs-, Test- und Veröffentlichungshistorie. |
 
 Die Versionsdaten sind Erstellungsstände; den tatsächlichen Veröffentlichungszeitpunkt zeigt die jeweilige [GitHub-Veröffentlichung](https://github.com/peoples0815/ioDaho/releases).
 

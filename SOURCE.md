@@ -2,7 +2,7 @@
 
 The complete ioDaho application source, resources and Gradle configuration
 are included in the version-specific ioDaho-Android archive. The GitHub
-repository tag matching each public APK release contains that archive and the
+repository tag matching each official APK release contains that archive and the
 GitHub Actions build workflow (.github/workflows/build-apk.yml).
 
 Build with JDK 17, Gradle 8.11.1, Android SDK platform 36 and build-tools 35.0.0:
